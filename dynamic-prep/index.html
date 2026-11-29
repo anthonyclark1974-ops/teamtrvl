@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#111111">
+<title>Dynamic Prep Baseball · Spring 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#e31b23; --red-d:#b5121a; --blk:#111; --blk2:#1c1c1e;
+    --bg:#f2f2f4; --card:#fff; --ink:#151515; --muted:#6b6b73; --line:#e4e4e8;
+    --r:14px; --nav:66px;
+    --head:"Oswald","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+  a{color:var(--red);text-decoration:none}
+  button{font:inherit}
+  #app{max-width:640px;margin:0 auto;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 16px)}
+  h1,h2,h3,.big,.oz{font-family:var(--head);letter-spacing:.01em}
+
+  /* Hero */
+  .hero{background:var(--blk);color:#fff;padding:calc(env(safe-area-inset-top) + 20px) 18px 22px;position:relative;overflow:hidden;border-bottom:5px solid var(--red)}
+  .hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;border:26px solid rgba(227,27,35,.12)}
+  .hero-top{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+  .logo{width:70px;height:70px;border-radius:50%;flex:none;box-shadow:0 0 0 3px #fff2}
+  .hero h1{font-size:28px;line-height:1;text-transform:uppercase;font-weight:700}
+  .hero h1 span{color:var(--red);display:block}
+  .hero .sub{opacity:.8;font-size:13px;margin-top:6px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+  .count{position:relative;z-index:1;margin-top:18px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+  .count div{background:var(--blk2);border-radius:12px;padding:10px 0 8px}
+  .count b{display:block;font:700 28px/1 var(--head)}
+  .count small{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.65}
+  .count-label{position:relative;z-index:1;margin-top:14px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .live-pill{background:var(--red);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+
+  .page-head{background:var(--blk);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 18px 16px;border-bottom:5px solid var(--red)}
+  .page-head h1{font-size:26px;text-transform:uppercase;font-weight:700}
+  .page-head p{opacity:.75;font-size:13px;margin-top:2px}
+  .back{color:#fff;opacity:.8;font-size:14px;font-weight:600;display:inline-block;margin-bottom:8px}
+
+  /* Layout */
+  .section{padding:12px 14px 0}
+  .section h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink);margin:14px 4px 8px;display:flex;align-items:center;gap:8px;font-weight:600}
+  .section h2::before{content:"";width:4px;height:16px;background:var(--red);border-radius:2px}
+  .card{background:var(--card);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.05);border:1px solid var(--line)}
+  .card h3{font-size:19px;line-height:1.2;font-weight:600}
+  .card p{color:var(--muted);font-size:14px;margin-top:4px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:14px;line-height:1;background:var(--red);color:#fff;cursor:pointer}
+  .btn.dark{background:var(--blk)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid #cfcfd6}
+  .btn.wide{width:100%;justify-content:center;padding:14px}
+  .chip{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:#ececf0;color:#4a4a52;vertical-align:middle;text-transform:uppercase;letter-spacing:.04em}
+  .chip.red{background:var(--red);color:#fff}
+  .chip.blk{background:var(--blk);color:#fff}
+  .chip.warn{background:#fff4d6;color:#8a5a00}
+  .meta{font-size:14px;color:var(--muted);margin-top:6px}
+  .meta b{color:var(--ink);font-weight:600}
+
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center}
+  .stat b{display:block;font:700 30px/1 var(--head);color:var(--red)}
+  .stat small{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+
+  /* Trip card */
+  .trip{display:flex;gap:14px;align-items:stretch;cursor:pointer;color:inherit}
+  .date{flex:none;width:62px;border-radius:10px;background:var(--blk);color:#fff;text-align:center;padding:8px 0;display:flex;flex-direction:column;justify-content:center}
+  .date .m{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--red);text-transform:uppercase}
+  .date .d{font:700 22px/1.05 var(--head)}
+  .trip .b{flex:1;min-width:0}
+  .trip .arrow{align-self:center;color:#b5b5bd;font-size:22px}
+  .trip.past{opacity:.55}
+  .next-trip{border:2px solid var(--red)}
+  .tag-next{font-size:11px;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:.08em}
+
+  /* Route map */
+  .route{background:var(--blk);border-radius:var(--r);padding:12px;margin-bottom:10px;color:#fff}
+  .route svg{width:100%;height:auto;display:block}
+  .route .cap{font-size:12px;opacity:.65;margin-top:6px;text-align:center}
+
+  /* Detail rows */
+  .kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .kv:last-child{border-bottom:0}
+  .kv span{color:var(--muted)}
+  .kv b{text-align:right;font-weight:600}
+  .tba{color:#9a9aa3;font-style:italic;font-weight:500}
+  .game{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .game:last-child{border-bottom:0}
+  .gnum{flex:none;width:34px;height:34px;border-radius:50%;background:#f1f1f4;display:flex;align-items:center;justify-content:center;font:700 14px var(--head)}
+  .game .g{flex:1}
+  .game .score{font:700 18px var(--head)}
+  .w{color:#15803d}.l{color:var(--red)}
+
+  /* Weather */
+  .wx{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+  .wx div{flex:1;min-width:76px;background:#f6f6f8;border-radius:10px;padding:10px 6px;text-align:center;font-size:13px}
+  .wx b{display:block;font:600 18px var(--head)}
+  .wx .ic{font-size:22px}
+
+  /* Updates */
+  .ann{border-left:5px solid var(--red)}
+  .ann .d{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+
+  /* Record */
+  .record{background:var(--blk);color:#fff;border-radius:var(--r);padding:18px;text-align:center;margin-bottom:10px}
+  .record b{font:700 54px/1 var(--head)}
+  .record small{display:block;opacity:.65;font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin-top:4px}
+  .record .split{display:flex;justify-content:center;gap:26px;margin-top:12px;font-size:13px;opacity:.85}
+
+  /* Checklist / FAQ */
+  .check{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+  .check:last-child{border-bottom:0}
+  .box{width:22px;height:22px;border-radius:6px;border:2px solid var(--red);flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+  .check.done .box{background:var(--red)}
+  .check.done span{text-decoration:line-through;color:var(--muted)}
+  details{border-bottom:1px solid var(--line);padding:12px 2px}
+  details:last-child{border-bottom:0}
+  summary{font-weight:600;cursor:pointer;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";float:right;color:var(--muted);font-weight:700}
+  details[open] summary::after{content:"–"}
+  details p{color:var(--muted);font-size:14px;margin-top:8px;white-space:pre-line}
+  .sponsor{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .sponsor div{border:1.5px dashed #c9c9d1;border-radius:12px;padding:18px 8px;text-align:center;color:#8a8a93;font-size:13px;font-weight:600}
+  .progress{height:8px;border-radius:4px;background:#ececf0;overflow:hidden;margin-top:10px}
+  .progress i{display:block;height:100%;background:var(--red)}
+
+  /* Nav */
+  nav{position:fixed;left:0;right:0;bottom:0;background:var(--blk);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:10}
+  nav .in{display:flex;width:100%;max-width:640px}
+  nav a{flex:1;height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#8d8d95;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  nav a svg{width:23px;height:23px}
+  nav a.on{color:#fff}
+  nav a.on svg{color:var(--red)}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 16px 6px}
+  .empty{color:var(--muted);font-size:14px;text-align:center;padding:16px}
+
+  /* Map sheet */
+  .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+  .sheet{background:#fff;width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .25s ease-out}
+  .sheet .grab{width:40px;height:5px;border-radius:3px;background:#d6d6dd;margin:0 auto 12px}
+  .sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+  .sheet-head h3{font-size:20px;margin-top:4px}
+  .sheet .x{border:0;background:#efeff2;color:var(--ink);width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;flex:none}
+  .sheet .map{width:100%;height:min(50vh,360px);border:0;border-radius:12px;background:#efeff2;display:block}
+  .sheet p{color:var(--muted);font-size:14px;margin-top:10px}
+  @keyframes up{from{transform:translateY(100%)}to{transform:none}}
+  @keyframes fade{from{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.sheet,.sheet-bg{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav><div class="in" id="nav"></div></nav>
+
+<script>
+/* =====================================================================
+   TEAMTRVL SEASON DATA — the only section that changes for each client.
+   "TBA" (or blank) shows as a grey placeholder until staff fill it in.
+   ===================================================================== */
+const SEASON = {
+  brand: {
+    team: "Dynamic Prep", sport: "Baseball",
+    school: "Texas Sports Academy",
+    season: "Spring 2027", label: "Away Schedule",
+    logo: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCADIAMgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5NooooAKKKKACiiigAo+pAr1/4Pfs++OviEYr5rX+xdEbk314NpcZ/wCWadWPucCvrj4cfs/fDXwCI7+TT01S+hU7r/UiGUe4Q/IPwoA+H/A/wn+IXjN4/wCwfDF9JBJytzOvkwkZxkO+Ace1e2+FP2OfEN1BFN4k8VWOnMw+e3tojMy/8DJ2n8q998bfHT4c+D0+ytqa3k6DatvYjKgDt6CvFvFX7W2pTF4vDHh2G2UZAmuG6enHSjQqMHJ6Hd6J+yV8M7TbJeza1qTYwQ1wFjz9AM/rXWad+z/8G7BAsfhDTpiThjcTO+T+LV8g+Jvjh8TNfmea41+4t4wDlbZdqr+VcZJ4m8RyyGZtd1hs/Nj7U4OfUc0nNI1+rztZn3v/AMKg+Cf2o2n/AAiHhozj/lluO78t1Raj8Avg1fR+XJ4QsLfJyDDK6EH67q+ApdQ1Nb9b2XU9TjucD5/tLhsevWrSeJfEaENFr+rZVsljducH6ZqlqRKm4uz3PsjV/wBkr4Y3gZrOXWtObHBS5BT8iP615h4r/Y616CGW48M+J7O/wTst7iMxsR2G/OK848N/G34laFdxXFv4imudo2slx8ykemDXrPhf9rfVomij8S+HYLmM8M9ucN9QOlIzPAvHXwh+IngtnOueGbtYEGTc2486IDHUsucfjXCV+kfgb45/Dnxmv2NdSSxuXG02l8MBvb0qr8TPgD8NfH0L3iWKaXfOBtvtNwB+Kj5TQB+c1FexfGH9nvxt4A8y/hgGt6MpJ+12aljEM8B16g+4yK8eIwcHqKAEooooAKKKKACiiigAooooAKKK3/AHhDXvHPii18O+HLJrq9uDnnhIkH3pHb+FR6/gOaAKPh3RNW8RazbaPolhPfX1y4SKGFMkk9z6D1J4FfbHwF/Zk0bwlHDrvjdbXWdcA3JbEb7W1/A/6xh6noeld58Gvhh4S+DvhN5POie/MYfUdVnAUyEDkKT91B2H581z/hn4lx/F74g6l4T0ESw+GLO2b7ZdqdslwTwNp/hGaANX4v8Axz8I+ALWW1hnh1TVgNsdrbMNsfs5HSvkT4mfGfx145nljv8AUjZWLj5LW1bbGB6H1r6uP7MnwslkeWXTLuSVuZHeclmPuaX/AIZg+FH/AECbn/v6aYHw/oOh3ervlA3khvmlc8Y9q6OHwdYI6ieYyEOGZWfAKj2r7Fi/Zx+HEVubeO0vlXbjAnxxTR+zd8NsSL9k1D94oVs3HauWpRqT+0fSYLM8Fh4rnp3l3PkiWzsjHPFb4itpiFcooBf/AGVpktlbPqKXEsaySwoI7e2jX/Vehevrwfs6fDlJIXS0vg0ClUPncAH+tcR4k+AsGmWMsWnTL9mZmkutQuW5gjB+6oHJOK55YecNUz28PnmCruzgonzXrOjrqTCEMJtRmdTPIDiOADtXLX1u0U9wkZ82GF9nnKPlY19HS+GPBV9pf9ieGdC1vXrt12i7UFEz7HuKZ4u+CenaN8Oll1zXn0W9HMVmuG3Hsp7kmrpTnHc5MyoYevrDSTPmqj5ThmJ4bAx2rufHnws8XeENKtta1DSy+l3cYaOXf8yk+o/lXDSqWjztRsDoDxXamnsfJVKMqejFVmDMUkfeDwSP85r0X4afGfxv4GukFlqM1zYj/W2dx86N/u/3a86LAkbRgEAiimZH398Jvj34O8dpDp93KdL1aVdr205wjH0Vj1zXKfHr9mfRPFsc2teDUt9H1vbuaBRstrk/Qfdb3718WxPKkpmhldZE5VgcEH1Br6R+AX7Rt9pBtvD3jl2u9NICRXh5kiPbd6igR8z+J9B1fw1rVxo+uWM1le27bXjkXB+o9R71mV+lHxf+GfhP4w+EldpLdbzyt+n6rDglCegJH3lPcGvz6+IngzXvAfii58PeIbQwXUJyjD7kydnQ9waBHOUUUUAFFFFABRRRQBoeHNG1LxDrlnouj2kl3fXkoihiQZJJ/kB1J9BX6L/BD4Y+HvhD4IkDPCdReLztX1GTgvgZKj0Rewrgf2MfhGvhPw4njfXLQDXdWixbI/JtbZuRgdmfgnuOB61wH7W3xhl1jVZvAvh66kTTrMlL+dWw08g/5Z59BQBzP7SPxtvfHmpPo2jSSW3h2B2XYG5usfxt/s+gr2r9hbwwdN+G954hnjzcavdYDYwDEv3SK+K4o2u54La3BM0rrGq+uTiv08+GGgxeGPAGiaEgVRZ2aIwX+9jJ/nQNnRouOrE5p2B7/nSBlPfpS5HrQIaI1Bzjtil2DOaXPvRn3oux6jfLXBGOvWoZ7WO4hMUwWRGGGV1yGHuKnJ4600svdgKHqhptHnHxD0PxWiWlj4Kn07RdOVSbqfYFZB/sgV5NJc/DjR9VTVPEHii+8W6nbNuVBlkDjtt6da+nJ4RMjJJGGRhjB/WvLPHmiQ+E7WO68H+ALLUby6lIlYRj5O+T+Nc9SD3Pay/GX/dy3fovxODtP7S+JOuHxNr0EmneEdMBdLeThZQO2D6+vavnf4yeH7RJf+E08O6RLYeHtSu3gWHHyxyr6Hspr6UvfDnxU8ZwxadrMlpoWku26WGAc7fQgda5z9pe88N6X4Gs/h/bBGtbVBJcNHzsI+6c/wB4mopycNWduJoxqfu4Wv5apL/M+ScdCYyhxg896KMDJ4YYJC7hjK9jR6+3WupO6ufN1IShJxYpJ7cHufWggEElHII2kg9KSjLfwngckZpkHtX7OXxs1DwFqkGja48tz4euGCSKxz9lOfvr6D1FfUfxj+HPhn4x+Ak8i4ge8EfnaVqMeCVP90nuh7j15r888N5hKhmdu+a+jP2Rfi//AMI9qa+CfEN3jTLtv9FlY/6lz/Dn0NAHzd4q0HU/DPiC80PWLZre9tJTHIhHcdx6g+tZdfdv7ZPwlTxf4ZPjDRLVDrWlw5mCdbi3HOP9ojtXwmQQSCCCOoNBIlFFFABXr37Kfw4PxA+Jtu17CX0XScXd8TwHIPyR/Unn6CvIa/Rf9lLwQngH4O2Ul+giv9RX+0b4+gIyo/BMUAL+058Rx4C8Cvb2Eiw6vqKmKzCf8s0/ifHbHavgOSWea4eZ8ySyku7SHJcnqx/GvV/jR4gn+J/xZ1G6juyNNsyYLVl6bV7/AI1xGu+GYbDTJbxb8yMuAFxjPPQVj9YipcnU9mjlFeWH+sKPumJpV/cabqlpqFjgXVrKJYyUyCw+vavWj+0t8WzyNYtQP+vVP8KzPgr8JG+JltfXM3iq10JLJlRVmALMSPQnpXoa/ssW4UA/FLST7+Uv+NbJ3Wp5UtHZnG/8NK/FwnnW7Vf+3VP8KP8AhpT4t/8AQetf/ARP8K7L/hli2Bz/AMLR0rHfES8/rXE/GX4MW/w68Lxa0PGdnrTzTiJbaCMB8H+Lg9qCCUftLfFvP/IXt/8AwGT/AApT+0t8Wx01e1/G2T/CvHef7xpDz15oGex/8NL/ABb76xaD3+zL/hXf/s9/Gf4n+Ofitpmh6nqcEmmlWkukW3UEqAe46c18u8V9O/sDeHWn8ReIfFEkeUghWyjY/wB4ndx74oEfYsf3B1/GmznEZJzj2p69KRxlSAcGgFueK+L/AAL461XVbuS58exWumSTFoUU+WyJ6Zryr4v+FvDOheBLrSdL1T+1Nb1C5jE00km9kRWyea+lvH/g/TfGGjjTNRluYkDh90MhQk/X0r5A/aA0G30vxbHoHgsPDa2sIjvZ5Zcs0vcZPpXJXhpdI+pynE+1ajfbol+Z5fr1umratDoumqubZdrSAcDHvXMTxNBI8TnLCTY59a7Am28NaTM/ni4vZ/kVlOcev/66xr3SPJ8Ow6tNcjzppf8AVkclT3FRQqOOktjbNMB7R8y+IxQRnGKMjtSlgJApUjPQY5pB90ZGDk5Fd177Hyc4uGjBs4JBII6Edat6TELi8iiFwtrL/wAsnbs3rVUcEE5wKQBsKDjLHcpHUY6UNOxdNJSTkffH7LXjx/GHgdtE1Vv+JtopFvOknJlj6BjnrkV8n/tW/Db/AIV/8SZ5LGEro+q5urTAJEZJ+aMn1zk/Q1v/AAO8bSeGvEum+JfMdondbPUgfusjcBj7j1r6Z/ah8FW/j/4O3sliiz3tin9oWLg9cDLAfVc1MJX0N8ZhXQaktpao/Oeij8MUVRwnc/Afwm3jX4s6BoBjEkD3ImuQc48mP53zjpkDH4191ftNeLU8GfCO9e0YQ3V2BZ2arxjI7f8AAa+f/wDgntoEVz4v8QeJJogxsLVLeB8fdZySw/ICr/7eWv8A2nxPonhqGQn7JEZnUHgyMcD9KG7K5pRpupNRR498P7ULpFxcqCkkz8MemBVf4l3YS2tbMMAQDIzKOtdJpEP2bTbWzC/dQbz7965JrObxV8Q7TRbVz/pVylujAZ2gnBP4V5FC9TEuR+o5tJYHJ6VFbtK59E/Cb9mTw1r3w90rWdfvtdtdQvYvPkS2n8tdp5UflXXD9lLwIRn+2fFA/wC3ytzTvhP41sbS2srX4u6qkNtGIo0+xodoUYA69qsL8L/iDgZ+Mmrk+v2FP8a9daH5Wc237KXgQKf+Jz4o/wDAwmvnv9pzwF4d+HXinTdH8P3upXEslv5k4vZi+zP3SP619Uf8Kv8AHxI3/GHV2Ge1kgx79a+MvjjPqUvxQ1e11LXZdemsJfsovZFCltvbaOBQBxNB6Zoo6Hd1x2oGLkLhm6V96fsYaAdG+CNhcyoUuNRme5kz6ZIX9K+Dra2lu7uG0hGZbqRYVHoWOBX6geAdJj0LwVo2jxgKLazjQj/a2gn9c0CN4Ec9uaGIxj1pq8bv96huAT+FNCIp5Fit5HdvkiUsSfQDNfmr8RfFF54s+JOtait69vb3V+5iCnChOn9K+6/2jfEo8K/B7XdQWTbPJbm3gweTI3H8s1+cgHyjJB7+/PNTOKktTqw1Z0pXOsTQ9Fs3jn1LWfNONzAHIHpV62uI9d1+3+zxxmwsVLfMvyMa5XQptIiuWl1a3eVVX5QG4znv7Vt3HiGe5jbT9C0wRow+ZlGDivPqUmpH2uCx9OrS6L8ynNp41jUNSv7eRIUtydqjo30rA2EclSoPIz3+ldrZafJoXhfUZLrYsky4CZ55pt1Zw3Wl6BFJAAzuEJHDYNVTxDg+VmGKyWnVh7SPxHGLl8BR1OOeKSLPlBhkgZGcdK2da0KaK9vlsY3lt7c5YE8isxrO5iGPs9yCqhwvYg11xrRetz5yplteFRqx0Xw9JkN3avxDIgHPTdX25+zB4lTxP8LILK+ZZbzSy1ldKTkke/tivjjwNpdxZwyXd5FsecgrGfbpmvYP2ONcTTfivr/h5uItQjzHk/8ALQcn9K56NTmrSSPYzLBSp5fTlPc8G+P/AIUfwZ8Wtd0UoEi883ECjoI5PmUfgDiiva/+Cgvh4QeJNB8SwxcXcDQTv/tKRt/Siuw+SZ6d+wZp32X4MSXbooa91SVww6sgAAB/EGvnr4737eJP2gdVV5C0UNwEQnsFH/1q+rv2U7NdL/Z38NlPnaS2kuM46lnY18c24kv/AIi6/qNwCWW6mHuDvNc+JmoQbPbyHCvEYuKNnUbgWmnz3DYAjjJB9a1P2LvD8uufGiLVXiVotJt3nk3DPzPlR+Ncf4/naPQo7dWG+VwMDrgV9IfsHeHBZ+CNU8SyJ++1K68uM/8ATJR/jWGAh7vMfQcY4q9VUU/h0PpJF2rjHPrUgxjjpTck47euacOld73Phb31M/xLdPZaDfXkUUkrw27skca7mZtpwAPrX5pah4Y8cahqV3qNx4T1wzXs8krFrNvvE1+nrA4469qZsPfB9qAPy+/4Qzxj38K61n/ryakPgzxjkAeE9bPuLNhj8a/UPI9P0pr44x3OD9KAbsfnt8Bvh54i1L4ueH49T8Oana2MNybmeS5tmRF8vkDceK+tfiF8e/hv4Nu5bG/1n7ZewkkwWa7yPYkcZrk/2vviNqHhfw7a+FtBuGi1fXDsaYHDQw98Y6E9M18m65odvpvhC5cLvu2/1s7csc9eaxnWjCSTZ6mByqti6c6sV7sT9DPhd4ysvHnhGDxJYWk9rbXEjLGk33iB3+hrp+QDyfWuF+AttbWfwe8LQW3+r/s2KQn1JHJruTl2KjIA6mtkzypR5XrufKH7fXipEtdB8HxXCqZXN7cANgjb90H65NfJv2i2JytxFjsC3NfqNrfg7wxrd8L7V9CsL65ChfNmiDMAOnWqZ+HHgRvveEtHz3xbL/hTuNOx+YgmtsEmWI8f3+tamgeIjpMEy2n2aRpRg7ueK/SJ/hj4API8IaRn/rgKjPwr+HxOT4Q0oZ64hFRKKlozooYqVGV0fn1pqW2owjVNa1NZ0J/dxh87j6EVrsI7m8ttSvsWNnaHMSSdG/CvuqT4UeAGhMK+FdORD1CpjHuKxdR+DXhWPw5fWGm6Tam4mBML3JLhH7de1ccsK73ifVYTiGly2qo+JbKXzLTW79mIhugRAG4yK00kVpraByNz2IY5HOB/SvoDXPg3f6F4OtNKsNJg1zU7+4xPcnhLUDptH92q1v8ACa7l8SWvh6HSVKadAZb3UZPu3LkZES/7IrnnQqLoezQzbBNXlJHhcmpfZtOa7uPltwgMTZ+8/wBPSqHwH1ubTvjVoGqtKW8y72SN0+/xX1fon7P3hvU/Bv2PxXaA38rNIJbdyBCp+6oHfFfNfxU+GOo/CL4jaM7XL3ejy3UclndAYPDA7D/tV14SjyR5nufM59mscXNwpv3VsfQn7d2lfbfg0t6qAyWOpxOG7hCCCP1FFdL+0yE1P9m3X7wpuC6cl0ob1yv60V2M+Zu2T/AqSSD9mXw/LCSJE0JnQjsw3V8deFFZ11O+lfzJpr5y27g5yc19h/stXMepfs7+GvLGStm9vg+quwxXyfboYNV1u0KhJYtRmDjHT5jXBj/4Z9pwVyfXfeOS+JErLc2iIMSBCQB78V+gnwT8PL4Y+Fvh7R1ADw2au+O7N839a/P/AOI1pIfsd6gOxBgsOqEdPzr6h+Cn7SnhG68NWOm+Mbt9I1S2iWBpHQmKfHQjHTitcI06SscXFVGazGo2tLn0keevFOXhRXC23xX+HdymYvGWmFSMjMgB/WrCfFH4fbBnxdpefecV1NHzFjs6K40/FH4e/wDQ3aV/3/FJ/wALU+Hv/Q4aV/3+FIDssc1G+D8p7nA+tcgfin8Pf+hu0v8A7/Cmn4ofD1yB/wAJhpWO/wC+FMOp8qftQXD3/wC0l5coJW009EiU9Bz1rkNatP7Q0u5tTyrIT+NdX+1XqOgz/FnS/Fvh/W7a/jvLdbW4SCQHYVPJP4Vz5Ik+YH5WG8fSvHxt1Viz9T4P9nWyytTf9aH0J+xd4y/t74bTeHLxj9u0KTySD3iP3K98jwDtz0PA9K+Nf2Lr62Hxe8SMLxYY7i3+SA/8tiO4+lfZUf38kn5hkA9vavWh8KZ+b46moV5JEtFFVp7iGOQrJPGvqHcLj35pnIWaKqR3lmM7byBhnjMop/261/5+rf8A7+igCxUcpIZcAEZ5HtUf220/5+rf/v6KY9zbyMoS6hJzgASjJNMCTYQCRxnjj+dIAFZgAOeh/vGnoQcHkt0yaeAMUNApdCNc9ckc9DXhf7atpaz/AAotrmRQ0tvqkLwk/wAJLAHH4V7swBXHr1+lfM/7aWtx3eo+DvA8ZLSXd+lzcKp6R7to/WkEVY7346j/AIxb8Q54H/CPL/JaKb+0yY9N/Zr8QWinaG05LVMnryv+FFAHMfsH6mLz4MPYlxvsdTlQrnkIQCD+ZNeB/GL/AIpX45+I7aePyrO4lD8f7Qzurrf+CfOvpb+KfEHhyaXH222SeBS3VkJ3YH0xUv7d/hx7bxho/iWFQEvYDDLkcbx0/Ss6lKNWPKzvy/G1MHVVWm9UcPKkFxbjeElt5AMd91c/qHg+0kfdFctFubOxl3DFcxo+u6hp2Et38yMfwyjjHtXQ2vjSEDNzp7J6srZ/SvMdCvSb5HofpUM4yrM6aeLh7xXfwIgZgLuIndgHygM1E/gIAndNCvOMbOM1rL4u0ts7kmyemB0rUuNTt40kYFyiwiZWxkMDUSq4qO7NqOV5BWV4wTt5s5UeAWAz58AJ/wBjNO/4QN/+e8P/AH7FbcniS1WyivZ7OZYn+RHHf2qsvjHSc/6ueqVTFvVMwqZbkFN2cfzM4eBcjm4iH/bIUn/CBqx2m6h9cGICtP8A4TDSwcCOeh/GOmKARDIW9T2p8+Keoo4HhyT+HX1ZStfBIiuhKLmJolkDlQg59q6HXblbHSJ5I+DsKJntmpdJv49QtluYY2RCe/eud+Id0YrC3tcgsGMjY7isFOpWqJT6Hp4ijg8ry+c8NGykevfsG+GvtvjDWfE8wZv7NtxbwsRwWk+8fqMV9nxgh+uRj9a8X/Y58NHw/wDBazndNtzqkr3bMRyVb7te0oMHvzzXvJW0PxqtNzm2x9eN/tR/D+fxd4Kn1bSdVudN1fR43nieOYoksajLIwHt0r2SvEv2x/FUnh34R3VlaLIb7VpBbwiMEkr/AB9OnFBkfC51nW9oxrmqj1Au2603+2dc/wCg5q//AIFNVVYpuFS2nUKMfcJz70vlXP8AzyuP+/ZoGWxrWtnAGvarycD/AEpq9d/ZL0fWPFvxbtZrvV9WlsdIU3M6tcsVLj7qn614t5VwFJNrPnqp8s/jX3N+xd4Lfw38MW1m7hePUNbm8596YIReFH0IouFz3cdSPTmngcYpqbskkd8fhTsj1oENfhefSvh+71RviR+2NCYS72dteeTEcZGyMZI9uQa+sfjL4mj8I/DbXNeeXY8Fqyw/9dCMLXy/+wtocup+PtX8U3OXW0tjhmH/AC1diTz9DQM9M/bu1M2fwYSzRgXvNTiTGcHYAST+eKK8x/4KDeIhP4l0Dw1BMCLSB57lM/xMRs/TNFAjxH4CeK38F/FnQdc3qkK3AguC3TypPlbP0zn8K+3v2qPCg8YfB6/eziE1xYYvbVl5JXHOPwr85/xxX6M/st+N4viB8HbMXzLJfWC/2dfIB1AGFP4pg0Afn9ldo++wHH09qaGGc7WH1r0D4+eCpvAnxH1DSwrCymfz7RscGNuQK4FiBxv3evHSgu7vuA3fw8V0mgakl3YnQrttiSDak3909h9K5wYobcSsecc7lIPOayq0/aRsz1MBj5YapzHXeMIZmfT9Gt1OwABdnQnoTWP4i01NP1NdNt5TcMYw2FHO7uKv6Nr0EVraxXbs11bSZV8clT2zWrp1mLfxReXsp3yBPOgXOS6Hr+NcacqWjPpnTo5gk4PVnDou1yrghuhB7VG+4qRkc8Vv6Pph1i7vb25zFbxszEjjFZ2m2bXerrZxrvUvksPTPX2rpnWjytHg0ctrupGPdnouiW32bR7aDjcsan8TXJ6tDP4g8cW+kwsrNNcR26KvfLDd+ma7O9ljtbKaZukcRJ56FRVn9kfQF8TfHKzvZU3w6bG1/ISvGTwB+tcWBjzTc2fYcXYj6thKWGT3R94eGtNh0bQrLSYFCx2cCQqB6KK0FbP4Uxc5LHvQPlyVPX1r1j8wvclqlfWVpelUvLK2uQpJHnRh9vuM9KtKx5BI9qQj5mPHT0pAZy6FoYPOi6afcWic/pTv7C0H/oC6d/4Cp/hV6MKoAUHj0p+T2/lQDZl/2HorNg6PphUDn/RU/LpWjbxpFGI4kCRqMKoGAAOwFLtBIyQceop33R1/SgNx1RAFUOcA5yc0532qSy8eorO13VbHRNJutW1W4jt7G0jMksjnAAA/yKAPmv8Ab38WmHRNG8GW8oLXshubkL1UL9zP1r0D9k7wuPCnwetby8QQTajm8nLDBVPf8BmvnHT0vPjz+0a98FZdN85Wz1C2kZ4+hNfSX7UfjWH4e/B66jspEgvb1BYaenrkYb8lyaBnxF8ffFbeM/i3r2uZVozcG3gZehijJVT+VFcJRQIK9h/ZR+JJ8AfEmCK+m26Lq2LW8BJxGSflkA9QcD6GvHqUHByOKAP0O/ar+HK+OvAJ1HTog+r6YPOgMYyZk6lR6+1fBTiSORoZU8pgdrqRyCOtfaX7GvxcTxb4aTwbrVyn9uaVEBbM5+a5gHAPuV71wH7Xfwg/sa9k8c+GrT/iW3UmdRgRf9RIf4wP7p/nQNM+ah1GMc9OaGXKnGA3UUgVMliPmPAA6Y9aU7u5yQeSKL2KTEVR8pYliBn8a09P1m6t9Qs7mVy32cbMnunpWYc5yASM9qUEA5OPxqJQUjpw2JqUGnB2sdrY3NreS6lo2ny4ju18yI7SPm6kVa8EWNvbaY8gG65LlZWI5AHauGtbmazuobmCciSL5ga9C8JLJ/ZzXU7HzLpjJjsK83GU/ZptH6HwziY4qspTV2i7qiW8thMt3JstghLkHkivWP2Ol0rwf8PPEHjzV5PJgu7nybZ3+88QH3R+NeKeJhFqVhe6dBIFu4VBSMH7x9K9y1rwo3h/RPhvoWpJImgmFRdIpwPPc7uffnFGDcqdNsx4sdPGYunC+yZ9D/D3xZZ+LvDUesWlvPbxSSugSUfMMd/pWzZ6lYXjyx215BO8LbZFjcMVPocdK8X+M2raxp13oXgrwm6aYl+RGJIhtG3sAe31qX7PpvwW8HzzxSvqGvalKFG9jmaQ9vwrvVS0uXofGyy9SScXrLZHtjMgYNz1xXy74+/aouPD/jLWdH03w5b6hbWN0YEuN5HmY71s2Oo+MfDljeeMvGevNbT3kDw2WmE/KzN047GvljUbHTRdS2oWXUdUnkYuwPCMTkk/nUvERXQ3jkk5bO57oP2wNVHJ8FwcjIPm9aR/2v8AVuP+KOtuf+mteEyeH9PsIRa3U8l3qEv+rhh/hP8AhUUvhq3hthD5wk1F+fJUZC/Wj63Av/V/Ebroe9t+2DqqjJ8FQEe0hNSR/tg3/Pm+Cozg9Flr58PhS9WXy7V4yQAXYngE/wAIrK1WzWxufsxmSWVf9YVOQD6VpCtGexw4rK62Gjz1FZH0peftfaq6EWXgy2iYjH7+QkfpXj3xJ+LXjn4jTR2+tXuLXzP3VhZ5Ee7tuHeuA+mAfU9K+if2SPg/L4g1WHxpr9qyaPZyeZZhlx9rlH8X0FaHnWPav2UvhsvgLwL/AGrqEQi1nVsTXLS4HlxdQPbjrXyr+1f8Rz4/+JU8NjMW0XSSbazAPDkfefHqTkfSvoz9sv4tx+EvDDeDdGnH9t6tCVnKH5ra3PBJ9C3avhMkk5JJJ6k0EiUUUUAFFFFAGn4X13U/DWv2euaPctb31nKJYnHTI7EdwfSv0T+DXxF8O/GPwE4uIoGu/L8nVNObkqx4LY/uHsa/Nmuj+HXjTX/AXie38QeHbxre6iOHX+CZO6OO4P6UAew/tG/BS98C6odY0KGSTw5cSNhgpZrU5+63ovoa8TBUgMzbFb5cLX6IfCP4m+EfjH4TeFVi+1tEE1LSp8FkyOcD+JD2PX1rwL4+fs5XmjSz694Fha909iZZbDrJF/ueoFA0fNrAqNuMBTj60AAjoKdLDJDI0csLxyqcMrcMp9CDTSCG/wBn+92FBS1H20ZubqONVwzsBn2r1aFBb2sUZwEjQbiegAFef+DYBdeIbdcAqoLk9sV3mqRS3GnXEdvIqvICFJPH415OOk+eMT9O4SwzhhKlSKvIzPg1oc/jX41aPZRRu8Ju/tUxHQxxnOD7V9+eLvCuj+J9NSw1W3cwwzLNEYThgy/dI/Cvz58LWHi7wvqJ1Tw/q8en3hTYJY+SAevWuo/4Tf4zf9DzNlfutsGa6o1qcVa581jMmzCrWdTlZ9ieM/AQ17XPD2oxXn2U6RN5mCm4yAds1kfE7wlq2veN/C97a2++xtZ2e5LD7gAyDjvmvlT/AITj4y5DDxxJx1G0VQ1f4j/GDT7VrifxpcGMHGUUHJ9qv2tOeiZz1Mux+Gg6s46JHrf7Zmq3Gn6rZQzt5cb2j/ZF9+5x7V8/eH5bfSvDz6kHRryc4TJ+bn1rI8V+J/EPiu8iu/Eer3GozxxmNXkA+UewrJZjuOFBHZSTgVU6CbuRhc4lRUVbZHaxH+z2higkjn1O9G+S4LZ8oe1Wkm07TrfcdQjZ5GxPMGzI59K4KMsmGVm3g5B3dKjTZtKkgsWzjv8AWsfqabO+PEkorRanTat4pluE+x6cDaQrnk/eauaBLO5CnI5JPT8aWNDIyxxIXlb/AFS4yzn2r6N+AP7Od/4hNt4g8cpJaaWR5iWR4knx/e9FrqjSjBaHz+Px9bFyvUdzmf2cfgnqPxB1KHV9Yhe18NwnLyEYNyw/hX1X3r6l+M/xG8OfBzwDH5UMYvPK8jSdOjwCxAwHx2UdSaX4u/E3wj8GfB0UKxQ/bBH5em6RAQC5A4JH8K+pP4V+fnxE8Z69488UXPiHxDdtPczH5EB+SFOyIOwFWeeZ/ijXdU8Ta/ea5rNybm+u5DJLIe59B6AelZlFFABRRRQAUUUUAFFFFAGn4Z17V/DWswaxod/PY3sByksTYP0PqD6V9tfAf9pfQfFyw6N4xNto2tYCiZjtt7k+uT90n+7XwlSjg5HagD9F/i98CPCPxADajBGul6q43LdwL8knpuUdfrXyP8Sfgx448B3Lm906S9sP4bu1XeuPU+lP+Dv7Qvjb4frHp80w1rR1wPst2xLRjPJRuoP14r63+G3x8+HPj+2S1N/Fpl9IMvY6ngfgG+6aB3PgjS7+4029W5t+TFwyMMZrqF8axbQW04KT12mvtfxx8Dfh34zU3raYllNIN32myI+b3GOK8V8WfslarExk8MeIYp1J+5cr835jisKuHhU1Z7OAzvEYKLjTZ4mfGtu4wLVxjtupP+E0g/6B0n/f2t7xD8A/ifoytI+gSTxLn54HB6d8Vw+peF/EWmhft2kanCDwC1s2D+lQsHTPRXFmM6s2v+E0t8HFjIMfeG/PFZHiTxANYjiiijaGGM5Ck/eNZgsL/YUFjfgjqPsr/wCFXtM8M69qWf7O0a+lA+8RbPx+lVTw1ODvY5cVxDicTB05bMySRjFIowOa9L8OfAr4m62A9r4dntkIyskzBR+Rr03wl+yZ4gudsvibWrSzTqUhBLn8eldLPAW9z5n5z29q9C+HHwi8cePZl/s7SHt7Q/fu7hdiY9j3r7B8D/AP4ceEI1vJLBb+eNdzXN8wIHv6UfEb49/Df4f272aXsWpXka/JY6dgj6bh8oqQ5mtij8Iv2ffCPgTZqeoL/bGrKu6Se4H7pG9VU9Metc/8dv2l9E8IRz6J4PeDWdbxsaZSGt7U/X+Mj0r50+MH7Qvjj4gebYxz/wBiaMxIFpaMQ0gzwXbrn6cV48eTk9aq5KSRpeJ9e1fxLrdxrOuX017fXDbpJZGJP0HoB6VmUUUgCiiigAooooAKKKKACiiigAooooAKKKKAO88D/F74ieDXU6J4luxEowsFy3nRAeytxXtvhX9sbW4Eig8SeF7S8H/LS4t5Sjf984xRRQB6don7WfwyvWCXcWs6e56+bbgoPoQa6cfHn4K6lEgu/FmlqOyXcRGP0oooAk/4XD8DD08YeFemORj+lRv8efgppqv9l8W6UzYyVs4iSf0oooA5jWv2tPhnY5S0i1nUHxx5VuAn5k15j4s/bF1qeOaDwz4XtbHP+rubmTzG/wC+MYoooA8S8c/F/wCInjNm/tzxLdGJhhoLY+TER7ovBrg+nSiigAooooAKKKKACiiigAooooA//9k="
+  },
+
+  announcements: [
+    { date: "Nov 29", text: "Welcome to the Spring 2027 team app. Save it to your home screen — every trip, hotel, game time and update lives here." },
+    { date: "Nov 29", text: "Hoover: up to 4 games currently planned, with the possibility of up to 7. Tournament details and May conference dates are tentative." }
+  ],
+
+  // games: number of games planned (null = TBA). lat/lon drive the season map and live forecast.
+  trips: [
+    { id:"prestonwood", start:"2027-01-30", end:"2027-01-30", title:"Prestonwood Scrimmage", kind:"Scrimmage", games:null, city:"Prestonwood, TX", lat:33.06, lon:-96.80, mapLabel:"DFW ×3" },
+    { id:"cornerstone", start:"2027-02-03", end:"2027-02-04", title:"Cornerstone Christian", kind:"Series", games:2, city:"San Antonio, TX", lat:29.42, lon:-98.49 },
+    { id:"jp2",         start:"2027-02-11", end:"2027-02-13", title:"John Paul II Tournament", kind:"Tournament", games:3, city:"Plano, TX", lat:33.02, lon:-96.70, mapLabel:"" },
+    { id:"hoover",      start:"2027-02-19", end:"2027-02-21", title:"Hoover Tournament", kind:"Tournament", games:4, maxGames:7, city:"Hoover, AL", lat:33.41, lon:-86.81, tentative:true,
+      note:"Up to 4 games currently planned, with the possibility of up to 7." },
+    { id:"mansfield",   start:"2027-03-20", end:"2027-03-20", title:"Mansfield Knights Doubleheader", kind:"Doubleheader", games:2, city:"Dallas, TX", lat:32.78, lon:-96.80, mapLabel:"" },
+    { id:"legendary",   start:"2027-03-24", end:"2027-03-26", title:"Legendary Prep", kind:"Series", games:3, city:"Arizona", lat:33.45, lon:-112.07 },
+    { id:"nuclear",     start:"2027-03-29", end:"2027-03-31", title:"Nuclear Prep", kind:"Series", games:3, city:"Austin, TX", lat:30.27, lon:-97.74, labelLeft:true },
+    { id:"pro5",        start:"2027-04-20", end:"2027-04-22", title:"PRO5", kind:"Series", games:3, city:"Nashville, TN", lat:36.16, lon:-86.78 },
+    { id:"bennett",     start:"2027-04-28", end:"2027-04-30", title:"Bennett School", kind:"Series", games:3, city:"Houston, TX", lat:29.76, lon:-95.37 },
+    { id:"naa",         start:"2027-05-01", end:"2027-05-31", dateText:"May · TBD", title:"NAA Conference Tournament", kind:"Conference", games:null, city:"Georgia", lat:33.75, lon:-84.39, labelUp:true, tentative:true,
+      note:"Dates and format to be announced." }
+  ],
+  // Per-trip logistics filled in by staff as they're booked (keyed by trip id).
+  // Fields: travel, depart, return, hotel, hotelAddress, venue, venueAddress, uniform, meals, gamesDetail:[{day,time,opp}]
+  logistics: {},
+
+  // Final scores: { trip:"cornerstone", opp:"Cornerstone Christian", us:5, them:3 }
+  results: [],
+
+  contacts: [
+    { role:"Head Coach", name:"Coach Matt Kemp", phone:"", email:"" },
+    { role:"Team Manager / Travel", name:"TBA", phone:"", email:"" }
+  ],
+
+  packing: [
+    "Home + away jerseys, pants, belt, socks", "Team travel polo / warmups", "Cleats + turf shoes", "Glove, bats, batting helmet",
+    "Catcher's gear (if needed)", "Water bottle + snacks", "Sunscreen", "School laptop + charger", "Photo ID (flights)", "Phone charger"
+  ],
+
+  info: [
+    { q:"How do players travel?", a:"Each trip page shows the travel plan, departure and return times as soon as they're booked." },
+    { q:"What about schoolwork on the road?", a:"Players bring their laptop to keep up with classes on the road. The academy's travel and schoolwork policy goes here." },
+    { q:"Can families come to games?", a:"Yes — tap any trip for the city map, venue and hotel info." },
+    { q:"How will I know if something changes?", a:"Coaches post updates in this app. Updates show at the top of the Home screen the moment you open it." }
+  ],
+
+  links: [
+    { label:"Watch live / stats (GameChanger)", url:"" },
+    { label:"Texas Sports Academy", url:"" }
+  ]
+};
+/* ===================== END SEASON DATA ===================== */
+
+
+/* ---------- App ---------- */
+(function(){
+  const $app = document.getElementById('app'), $nav = document.getElementById('nav');
+  const B = SEASON.brand;
+  ['icon','apple-touch-icon'].forEach(r => { const l = document.createElement('link'); l.rel = r; l.href = B.logo; document.head.appendChild(l); });
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const tba = v => (v === undefined || v === null || v === '' || v === 'TBA') ? '<span class="tba">TBA</span>' : esc(v);
+  const D = s => new Date(s + 'T00:00:00');
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const DAY = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+  const trips = SEASON.trips.map((t,i) => Object.assign({}, t, { i, s:D(t.start), e:new Date(D(t.end).getTime() + 864e5 - 1), lg:(SEASON.logistics||{})[t.id] || {} }));
+  const now = () => new Date();
+  const nextTrip = () => trips.find(t => t.e >= now());
+  const isLive = t => now() >= t.s && now() <= t.e;
+
+  function dateText(t){
+    if (t.dateText) return t.dateText;
+    const s = t.s, e = D(t.end);
+    if (t.start === t.end) return DAY[s.getDay()] + ', ' + MON[s.getMonth()] + ' ' + s.getDate();
+    return MON[s.getMonth()] + ' ' + s.getDate() + '–' + (s.getMonth() === e.getMonth() ? '' : MON[e.getMonth()] + ' ') + e.getDate();
+  }
+  function dateBlock(t){
+    const s = t.s, e = D(t.end);
+    const d = t.dateText ? 'TBD' : (t.start === t.end ? s.getDate() : s.getDate() + '–' + e.getDate());
+    return '<div class="date"><div class="m">' + MON[s.getMonth()] + '</div><div class="d">' + d + '</div></div>';
+  }
+  const gamesText = t => t.games == null ? (t.kind === 'Scrimmage' ? 'Preseason' : 'Games TBA') : (t.maxGames ? t.games + '–' + t.maxGames + ' games' : t.games + ' game' + (t.games > 1 ? 's' : ''));
+  const totalGames = trips.reduce((n,t) => n + (t.games || 0), 0);
+  const states = new Set(trips.map(t => (t.city.split(', ')[1] || t.city))).size;
+  const outOfState = trips.filter(t => !/TX$/.test(t.city)).length;
+
+  /* Record */
+  function record(){
+    let w=0,l=0,tie=0; (SEASON.results||[]).forEach(r => r.us > r.them ? w++ : r.us < r.them ? l++ : tie++);
+    return {w,l,tie};
+  }
+
+  /* Season route map (SVG) — positions from lat/lon */
+  function routeMap(){
+    const W=600,H=300, x0=-114, x1=-82, y0=38, y1=28.5;
+    const px = lon => 30 + (lon - x0)/(x1 - x0)*(W-60);
+    const py = lat => 24 + (y0 - lat)/(y0 - y1)*(H-60);
+    const nt = nextTrip();
+    let path = '', dots = '', labels = '';
+    trips.forEach((t,k) => {
+      const x = px(t.lon), y = py(t.lat);
+      path += (k ? ' L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+      const cur = nt && nt.id === t.id;
+      dots += '<a href="#trip/' + t.id + '"><circle cx="' + x + '" cy="' + y + '" r="' + (cur ? 9 : 6) + '" fill="' + (cur ? '#e31b23' : '#fff') + '" stroke="#e31b23" stroke-width="3"/></a>';
+      const name = t.mapLabel !== undefined ? t.mapLabel : t.city.replace(/, [A-Z]{2}$/,'');
+      if (name) {
+        const anchor = x > W - 70 ? 'end' : (x < 70 ? 'start' : 'middle');
+        labels += '<text x="' + (t.labelLeft ? x - 14 : x) + '" y="' + (t.labelUp ? y - 15 : t.labelLeft ? y + 5 : y + 24) + '" text-anchor="' + (t.labelLeft ? 'end' : anchor) + '" fill="#fff" font-size="15" font-weight="600" font-family="Oswald,Arial Narrow,sans-serif" opacity=".9">' + esc(name) + '</text>';
+      }
+    });
+    return '<div class="route"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Season travel map">' +
+      '<defs><pattern id="g" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#ffffff10"/></pattern></defs>' +
+      '<rect width="' + W + '" height="' + H + '" rx="10" fill="url(#g)"/>' +
+      '<path d="' + path + '" fill="none" stroke="#e31b23" stroke-width="2" stroke-dasharray="5 7" opacity=".45"/>' + dots + labels + '</svg>' +
+      '<div class="cap">Spring 2027 road map · tap a stop for trip details</div></div>';
+  }
+
+  function tripCard(t, opts){
+    const nt = nextTrip(), past = t.e < now(), cur = nt && nt.id === t.id && !(opts && opts.noHighlight);
+    return '<a class="card trip' + (past ? ' past' : '') + (cur ? ' next-trip' : '') + '" href="#trip/' + t.id + '">' + dateBlock(t) +
+      '<div class="b">' + (cur ? '<div class="tag-next">' + (isLive(t) ? '● Happening now' : 'Next trip') + '</div>' : '') +
+      '<h3>' + esc(t.title) + '</h3>' +
+      '<div class="meta">📍 ' + esc(t.city) + '</div>' +
+      '<div class="row" style="margin-top:8px"><span class="chip blk">' + esc(t.kind) + '</span><span class="chip">' + esc(gamesText(t)) + '</span>' + (t.tentative ? '<span class="chip warn">Tentative</span>' : '') + '</div>' +
+      '</div><div class="arrow">›</div></a>';
+  }
+
+  /* ---------- Pages ---------- */
+  function home(){
+    const nt = nextTrip(), rec = record(), n = now();
+    let countdown = '';
+    if (nt && !isLive(nt)) {
+      const ms = nt.s - n, d = Math.floor(ms/864e5), h = Math.floor(ms%864e5/36e5), m = Math.floor(ms%36e5/6e4), s = Math.floor(ms%6e4/1e3);
+      countdown = '<div class="count" id="cd"><div><b>' + d + '</b><small>Days</small></div><div><b>' + h + '</b><small>Hrs</small></div><div><b>' + m + '</b><small>Min</small></div><div><b>' + s + '</b><small>Sec</small></div></div>' +
+        '<div class="count-label"><span>until ' + esc(nt.title) + '</span><span class="live-pill">' + (trips.indexOf(nt) === 0 ? 'Opening day' : 'Next trip') + '</span></div>';
+    } else if (nt) {
+      countdown = '<div class="count-label"><span>On the road: ' + esc(nt.title) + ' · ' + esc(nt.city) + '</span><span class="live-pill">● Live</span></div>';
+    } else {
+      countdown = '<div class="count-label"><span>Season complete — thanks for a great spring!</span><span class="live-pill">Final</span></div>';
+    }
+    const played = (SEASON.results||[]).length;
+    return '<header class="hero"><div class="hero-top"><img class="logo" src="' + esc(B.logo) + '" alt="Dynamic Prep logo">' +
+      '<div><h1>' + esc(B.team) + '<span>' + esc(B.sport) + '</span></h1><div class="sub">' + esc(B.season) + ' · ' + esc(B.label) + '</div></div></div>' + countdown + '</header>' +
+      '<div class="section">' +
+        '<div class="stats"><div class="stat"><b>' + trips.length + '</b><small>Road trips</small></div><div class="stat"><b>' + totalGames + '+</b><small>Games</small></div><div class="stat"><b>' + states + '</b><small>States</small></div></div>' +
+        ((SEASON.announcements||[]).length ? '<h2>Team updates</h2>' + SEASON.announcements.map(a => '<div class="card ann"><div class="d">' + esc(a.date) + ' · Coaching staff</div><div style="margin-top:2px">' + esc(a.text) + '</div></div>').join('') : '') +
+        (nt ? '<h2>' + (isLive(nt) ? 'On the road now' : 'Next up') + '</h2>' + tripCard(nt) : '') +
+        '<h2>Season record</h2><a class="card" href="#scores" style="display:flex;align-items:center;justify-content:space-between;color:inherit"><div><div class="oz" style="font-size:32px;font-weight:700;line-height:1">' + rec.w + '–' + rec.l + (rec.tie ? '–' + rec.tie : '') + '</div><div class="meta" style="margin-top:4px">' + (played ? played + ' of ' + totalGames + '+ games played' : 'Season opens ' + dateText(trips[0])) + '</div></div><span class="btn dark">Scores ›</span></a>' +
+        '<h2>Season road map</h2>' + routeMap() +
+      '</div>';
+  }
+
+  function season(){
+    const months = {}; trips.forEach(t => { const k = MON[t.s.getMonth()]; (months[k] = months[k] || []).push(t); });
+    return '<div class="page-head"><h1>Season Schedule</h1><p>' + esc(B.season) + ' · ' + trips.length + ' trips · ' + totalGames + '+ games · ' + outOfState + ' out of state</p></div><div class="section">' +
+      Object.keys(months).map(m => '<h2>' + ({Jan:'January',Feb:'February',Mar:'March',Apr:'April',May:'May'}[m] || m) + '</h2>' + months[m].map(t => tripCard(t)).join('')).join('') +
+      '<div class="row"><button class="btn dark wide" id="ics-all">📅 Add the whole season to my calendar</button></div>' +
+      '<div class="row"><button class="btn ghost wide" id="share">↗ Share schedule (family, scouts, recruiters)</button></div>' +
+      '<p class="meta" style="text-align:center;margin-top:12px">Hoover game count and May conference dates are tentative.</p></div>';
+  }
+
+  function trip(id){
+    const t = trips.find(x => x.id === id); if (!t) return season();
+    const lg = t.lg, n = now(), days = Math.ceil((t.s - n)/864e5);
+    const res = (SEASON.results||[]).filter(r => r.trip === t.id);
+    const gl = lg.gamesDetail || [];
+    const count = t.games || 0;
+    let games = '';
+    for (let k = 0; k < Math.max(count, gl.length, t.games == null ? 1 : 0); k++){
+      const g = gl[k] || {}, r = res[k];
+      games += '<div class="game"><div class="gnum">' + (k+1) + '</div><div class="g"><b>' + (g.opp ? esc(g.opp) : (t.kind === 'Tournament' || t.kind === 'Conference' ? 'Opponent TBA' : 'vs ' + esc(t.title))) + '</b>' +
+        '<div class="meta" style="margin-top:2px">' + (g.day ? esc(g.day) + ' · ' : '') + (g.time ? esc(g.time) : '<span class="tba">Time TBA</span>') + '</div></div>' +
+        (r ? '<div class="score ' + (r.us > r.them ? 'w' : r.us < r.them ? 'l' : '') + '">' + (r.us > r.them ? 'W ' : r.us < r.them ? 'L ' : 'T ') + r.us + '–' + r.them + '</div>' : '') + '</div>';
+    }
+    if (t.maxGames) games += '<div class="meta" style="padding-top:10px">Possible additional games ' + (count+1) + '–' + t.maxGames + ' depending on bracket results.</div>';
+    const status = isLive(t) ? '● On the road now' : (t.e < n ? 'Trip complete' : (t.dateText ? 'Dates TBA' : (days <= 1 ? 'Departs tomorrow' : days + ' days away')));
+    return '<div class="page-head"><a class="back" href="#season">‹ Season</a><div class="row" style="margin:0 0 8px"><span class="chip red">' + esc(t.kind) + '</span>' + (t.tentative ? '<span class="chip warn">Tentative</span>' : '') + '</div>' +
+      '<h1>' + esc(t.title) + '</h1><p>' + esc(dateText(t)) + ' · ' + esc(t.city) + ' · ' + esc(status) + '</p></div>' +
+      '<div class="section">' +
+        (t.note ? '<div class="card ann"><div>' + esc(t.note) + '</div></div>' : '') +
+        '<h2>Games</h2><div class="card" style="padding:4px 16px">' + games + '</div>' +
+        '<h2>Travel plan</h2><div class="card" style="padding:4px 16px">' +
+          '<div class="kv"><span>Getting there</span><b>' + tba(lg.travel) + '</b></div>' +
+          '<div class="kv"><span>Departs</span><b>' + tba(lg.depart) + '</b></div>' +
+          '<div class="kv"><span>Returns</span><b>' + tba(lg.return) + '</b></div>' +
+          '<div class="kv"><span>Uniform</span><b>' + tba(lg.uniform) + '</b></div>' +
+          '<div class="kv"><span>Team meals</span><b>' + tba(lg.meals) + '</b></div></div>' +
+        '<h2>Where we\'ll be</h2>' +
+          '<div class="card"><span class="chip">Hotel</span><h3 style="margin-top:6px">' + tba(lg.hotel) + '</h3>' + (lg.hotelAddress ? '<div class="meta">' + esc(lg.hotelAddress) + '</div>' : '') + '</div>' +
+          '<div class="card"><span class="chip">Ballpark</span><h3 style="margin-top:6px">' + tba(lg.venue) + '</h3>' + (lg.venueAddress ? '<div class="meta">' + esc(lg.venueAddress) + '</div>' : '') +
+          '<div class="row"><button class="btn" data-map="' + esc(lg.venueAddress || lg.venue || t.city) + '" data-name="' + esc(lg.venue || t.city) + '">🗺️ Map</button>' +
+          (lg.hotelAddress ? '<button class="btn ghost" data-map="' + esc(lg.hotelAddress) + '" data-name="' + esc(lg.hotel) + '">Hotel map</button>' : '') + '</div></div>' +
+        '<h2>Weather</h2><div class="card" id="wx"><div class="meta" style="margin:0">Loading forecast…</div></div>' +
+        '<div class="row"><button class="btn dark wide" data-ics="' + t.id + '">📅 Add this trip to my calendar</button></div>' +
+      '</div>';
+  }
+
+  function scores(){
+    const rec = record(), res = SEASON.results || [];
+    const byTrip = trips.map(t => {
+      const rs = res.filter(r => r.trip === t.id);
+      const rows = rs.length ? rs.map(r => '<div class="game"><div class="g"><b>vs ' + esc(r.opp) + '</b></div><div class="score ' + (r.us > r.them ? 'w' : r.us < r.them ? 'l' : '') + '">' + (r.us > r.them ? 'W ' : r.us < r.them ? 'L ' : 'T ') + r.us + '–' + r.them + '</div></div>').join('')
+        : '<div class="game"><div class="g"><div class="meta" style="margin:0">' + (t.e < now() ? 'Scores not posted' : 'Scores post here after each game') + '</div></div></div>';
+      return '<div class="card" style="padding:12px 16px 4px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3 style="font-size:17px">' + esc(t.title) + '</h3><span class="meta" style="margin:0;white-space:nowrap">' + esc(dateText(t)) + '</span></div>' + rows + '</div>';
+    }).join('');
+    const pct = Math.round(res.length / Math.max(totalGames,1) * 100);
+    return '<div class="page-head"><h1>Scores</h1><p>' + esc(B.team) + ' ' + esc(B.sport) + ' · ' + esc(B.season) + '</p></div><div class="section">' +
+      '<div class="record" style="margin-top:8px"><b>' + rec.w + '–' + rec.l + (rec.tie ? '–' + rec.tie : '') + '</b><small>Season record</small>' +
+      '<div class="split"><span>' + res.length + ' played</span><span>' + Math.max(totalGames - res.length, 0) + '+ to go</span></div></div>' +
+      '<div class="card"><div class="meta" style="margin:0">Season progress</div><div class="progress"><i style="width:' + pct + '%"></i></div></div>' +
+      byTrip + '</div>';
+  }
+
+  const PACK_KEY = 'teamtrvl-pack-dynamicprep-2027';
+  function getPack(){ try { return JSON.parse(localStorage.getItem(PACK_KEY) || '[]'); } catch(e){ return window.__pack || []; } }
+  function setPack(v){ window.__pack = v; try { localStorage.setItem(PACK_KEY, JSON.stringify(v)); } catch(e){} }
+
+  function more(){
+    const done = getPack();
+    const contacts = SEASON.contacts.map(c => '<div class="card"><div class="meta" style="margin:0">' + esc(c.role) + '</div><h3>' + tba(c.name) + '</h3>' +
+      ((c.phone || c.email) ? '<div class="row">' + (c.phone ? '<a class="btn" href="tel:' + c.phone.replace(/[^\d+]/g,'') + '">Call</a><a class="btn ghost" href="sms:' + c.phone.replace(/[^\d+]/g,'') + '">Text</a>' : '') + (c.email ? '<a class="btn ghost" href="mailto:' + esc(c.email) + '">Email</a>' : '') + '</div>' : '<div class="meta">Contact info added before the season</div>') + '</div>').join('');
+    const pack = SEASON.packing.map((p,i) => '<div class="check' + (done.includes(i) ? ' done' : '') + '" data-i="' + i + '"><div class="box">' + (done.includes(i) ? '✓' : '') + '</div><span>' + esc(p) + '</span></div>').join('');
+    const faq = SEASON.info.map(f => '<details><summary>' + esc(f.q) + '</summary><p>' + esc(f.a) + '</p></details>').join('');
+    const links = SEASON.links.map(l => l.url ? '<a class="btn ghost" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + ' ↗</a>' : '<span class="btn ghost" style="opacity:.55">' + esc(l.label) + ' · link TBA</span>').join('');
+    return '<div class="page-head"><h1>Team Info</h1><p>' + esc(B.school) + '</p></div><div class="section">' +
+      '<h2>Coaches & staff</h2>' + contacts +
+      '<h2>Road trip packing list</h2><div class="card" style="padding:4px 14px">' + pack + '</div>' +
+      '<h2>Good to know</h2><div class="card" style="padding:2px 14px">' + faq + '</div>' +
+      '<h2>Watch & follow</h2><div class="card"><div class="row" style="margin-top:0">' + links + '</div></div>' +
+      '<h2>For college coaches & scouts</h2><div class="card"><p style="margin:0">Following a player? Share this schedule and contact the coaching staff for rosters, profiles and game times.</p><div class="row"><button class="btn" id="share2">↗ Share schedule</button></div></div>' +
+      '<h2>Season sponsors</h2><div class="sponsor"><div>Your logo here</div><div>Your logo here</div></div>' +
+      '</div>';
+  }
+
+  /* ---------- Weather (Open-Meteo, no key) ---------- */
+  const WX = c => c === 0 ? '☀️' : c <= 2 ? '🌤️' : c === 3 ? '☁️' : c <= 48 ? '🌫️' : c <= 67 ? '🌧️' : c <= 77 ? '🌨️' : c <= 82 ? '🌦️' : '⛈️';
+  function loadWeather(t){
+    const el = document.getElementById('wx'); if (!el) return;
+    const days = (t.s - now())/864e5;
+    if (t.dateText) { el.innerHTML = '<div class="meta" style="margin:0">Forecast appears once dates are set.</div>'; return; }
+    if (days > 14) { el.innerHTML = '<div class="meta" style="margin:0">🌤️ Live forecast for ' + esc(t.city) + ' appears here 14 days before the trip (' + Math.ceil(days - 14) + ' days from now).</div>'; return; }
+    if (t.e < now()) { el.innerHTML = '<div class="meta" style="margin:0">Trip complete.</div>'; return; }
+    const f = d => d.toISOString().slice(0,10);
+    const s = new Date(Math.max(t.s, new Date(new Date().toDateString())));
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + t.lat + '&longitude=' + t.lon + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&timezone=auto&start_date=' + f(s) + '&end_date=' + t.end;
+    fetch(url).then(r => r.json()).then(j => {
+      const d = j.daily; if (!d || !d.time) throw 0;
+      el.innerHTML = '<div class="wx">' + d.time.map((x,k) => { const dd = D(x); return '<div>' + DAY[dd.getDay()] + '<div class="ic">' + WX(d.weather_code[k]) + '</div><b>' + Math.round(d.temperature_2m_max[k]) + '°</b>' + Math.round(d.temperature_2m_min[k]) + '° · ' + (d.precipitation_probability_max[k] ?? 0) + '% 💧</div>'; }).join('') + '</div>';
+    }).catch(() => { el.innerHTML = '<div class="meta" style="margin:0">Forecast unavailable right now.</div>'; });
+  }
+
+  /* ---------- Map sheet ---------- */
+  let sheetEl = null;
+  function closeMap(){ if (!sheetEl) return; sheetEl.remove(); sheetEl = null; document.body.style.overflow = ''; }
+  function openMap(q, name){
+    closeMap();
+    sheetEl = document.createElement('div'); sheetEl.className = 'sheet-bg';
+    sheetEl.innerHTML = '<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div class="sheet-head"><h3>' + esc(name) + '</h3><button class="x" aria-label="Close">×</button></div>' +
+      '<iframe class="map" src="https://www.google.com/maps?q=' + encodeURIComponent(q) + '&output=embed" loading="lazy" title="Map"></iframe>' +
+      '<div class="row"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">Get directions ↗</a></div></div>';
+    sheetEl.addEventListener('click', ev => { if (ev.target === sheetEl || ev.target.closest('.x')) closeMap(); });
+    document.body.appendChild(sheetEl); document.body.style.overflow = 'hidden';
+  }
+
+  /* ---------- Calendar (.ics) ---------- */
+  function ics(list, name){
+    const f = d => d.toISOString().slice(0,10).replace(/-/g,'');
+    const clean = s => String(s||'').replace(/([,;\\])/g,'\\$1');
+    const L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//TeamTrvl//EN','CALSCALE:GREGORIAN'];
+    list.filter(t => !t.dateText).forEach(t => L.push('BEGIN:VEVENT','UID:teamtrvl-dp-' + t.id + '@teamtrvl.com','DTSTAMP:' + new Date().toISOString().replace(/[-:]/g,'').slice(0,15) + 'Z',
+      'DTSTART;VALUE=DATE:' + f(t.s),'DTEND;VALUE=DATE:' + f(new Date(D(t.end).getTime() + 864e5)),
+      'SUMMARY:' + clean('Dynamic Prep: ' + t.title),'LOCATION:' + clean(t.city),'DESCRIPTION:' + clean(gamesText(t)),'END:VEVENT'));
+    L.push('END:VCALENDAR');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([L.join('\r\n')], {type:'text/calendar'})); a.download = name + '.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function share(){
+    const d = { title: B.team + ' ' + B.sport + ' · ' + B.season, text: B.team + ' ' + B.sport + ' ' + B.season + ' schedule', url: location.href.split('#')[0] };
+    if (navigator.share) navigator.share(d).catch(()=>{});
+    else { try { navigator.clipboard.writeText(d.url); alert('Link copied'); } catch(e){} }
+  }
+
+  /* ---------- Router ---------- */
+  const icons = {
+    home:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
+    season:'<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/>',
+    next:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    scores:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
+  };
+  const labels = {home:'Home', season:'Season', next:'Next Trip', scores:'Scores', more:'Info'};
+  let timer = null;
+
+  function render(){
+    const h = (location.hash || '#home').slice(1);
+    let page = h, html;
+    if (h.startsWith('trip/')) { const id = h.slice(5); html = trip(id); page = (nextTrip() && nextTrip().id === id) ? 'next' : 'season'; }
+    else if (h === 'next') { const nt = nextTrip() || trips[trips.length-1]; html = trip(nt.id); }
+    else if ({home,season,scores,more}[h]) html = {home,season,scores,more}[h]();
+    else { page = 'home'; html = home(); }
+    $app.innerHTML = html + '<footer>' + esc(B.team) + ' ' + esc(B.sport) + ' · ' + esc(B.school) + '<br>Made with TeamTrvl</footer>';
+    $nav.innerHTML = Object.keys(labels).map(k => '<a href="#' + k + '" class="' + (k === page ? 'on' : '') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + icons[k] + '</svg>' + labels[k] + '</a>').join('');
+
+    const t = h.startsWith('trip/') ? trips.find(x => x.id === h.slice(5)) : (h === 'next' ? (nextTrip() || trips[trips.length-1]) : null);
+    if (t) loadWeather(t);
+    const a = document.getElementById('ics-all'); if (a) a.onclick = () => ics(trips, 'Dynamic-Prep-Spring-2027');
+    document.querySelectorAll('[data-ics]').forEach(b => b.onclick = () => { const x = trips.find(y => y.id === b.dataset.ics); ics([x], 'Dynamic-Prep-' + x.id); });
+    document.querySelectorAll('[data-map]').forEach(b => b.onclick = () => openMap(b.dataset.map, b.dataset.name));
+    ['share','share2'].forEach(id => { const s = document.getElementById(id); if (s) s.onclick = share; });
+    document.querySelectorAll('.check').forEach(el => el.onclick = () => {
+      const i = +el.dataset.i; let d = getPack(); d = d.includes(i) ? d.filter(x => x !== i) : d.concat(i); setPack(d); const y = scrollY; render(); scrollTo(0,y);
+    });
+
+    clearInterval(timer);
+    if (document.getElementById('cd')) timer = setInterval(() => {
+      const nt = nextTrip(), el = document.getElementById('cd'); if (!nt || !el) return clearInterval(timer);
+      const ms = Math.max(nt.s - now(), 0), v = [Math.floor(ms/864e5), Math.floor(ms%864e5/36e5), Math.floor(ms%36e5/6e4), Math.floor(ms%6e4/1e3)];
+      el.querySelectorAll('b').forEach((b,k) => b.textContent = v[k]);
+    }, 1000);
+  }
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeMap(); });
+  addEventListener('hashchange', () => { closeMap(); render(); scrollTo(0,0); });
+  render();
+})();
+</script>
+</body>
+</html>
