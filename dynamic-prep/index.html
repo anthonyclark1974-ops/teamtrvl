@@ -97,8 +97,6 @@
   .game:last-child{border-bottom:0}
   .gnum{flex:none;width:34px;height:34px;border-radius:50%;background:#f1f1f4;display:flex;align-items:center;justify-content:center;font:700 14px var(--head)}
   .game .g{flex:1}
-  .game .score{font:700 18px var(--head)}
-  .w{color:#15803d}.l{color:var(--red)}
 
   /* Weather */
   .wx{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
@@ -109,12 +107,6 @@
   /* Updates */
   .ann{border-left:5px solid var(--red)}
   .ann .d{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
-
-  /* Record */
-  .record{background:var(--blk);color:#fff;border-radius:var(--r);padding:18px;text-align:center;margin-bottom:10px}
-  .record b{font:700 54px/1 var(--head)}
-  .record small{display:block;opacity:.65;font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin-top:4px}
-  .record .split{display:flex;justify-content:center;gap:26px;margin-top:12px;font-size:13px;opacity:.85}
 
   /* Checklist / FAQ */
   .check{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
@@ -131,8 +123,6 @@
   details p{color:var(--muted);font-size:14px;margin-top:8px;white-space:pre-line}
   .sponsor{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .sponsor div{border:1.5px dashed #c9c9d1;border-radius:12px;padding:18px 8px;text-align:center;color:#8a8a93;font-size:13px;font-weight:600}
-  .progress{height:8px;border-radius:4px;background:#ececf0;overflow:hidden;margin-top:10px}
-  .progress i{display:block;height:100%;background:var(--red)}
 
   /* Nav */
   nav{position:fixed;left:0;right:0;bottom:0;background:var(--blk);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:10}
@@ -225,9 +215,6 @@ const SEASON = {
     bennett:     { venue:"Baseball USA · The Bennett School", venueAddress:"2626 W Sam Houston Pkwy N, Houston, TX 77043" }
   },
 
-  // Final scores: { trip:"cornerstone", opp:"Cornerstone Christian", us:5, them:3 }
-  results: [],
-
   contacts: [
     { role:"Head Coach", name:"Coach Matt Kemp", phone:"", email:"" },
     { role:"Team Manager / Travel", name:"TBA", phone:"", email:"" }
@@ -286,12 +273,6 @@ const SEASON = {
   const states = new Set(trips.map(t => (t.city.split(', ')[1] || t.city))).size;
   const outOfState = trips.filter(t => !/TX$/.test(t.city)).length;
 
-  /* Record */
-  function record(){
-    let w=0,l=0,tie=0; (SEASON.results||[]).forEach(r => r.us > r.them ? w++ : r.us < r.them ? l++ : tie++);
-    return {w,l,tie};
-  }
-
   /* Season route map (SVG) — positions from lat/lon */
   function routeMap(){
     const W=600,H=300, x0=-114, x1=-82, y0=38, y1=28.5;
@@ -329,7 +310,7 @@ const SEASON = {
 
   /* ---------- Pages ---------- */
   function home(){
-    const nt = nextTrip(), rec = record(), n = now();
+    const nt = nextTrip(), n = now();
     let countdown = '';
     if (nt && !isLive(nt)) {
       const ms = nt.s - n, d = Math.floor(ms/864e5), h = Math.floor(ms%864e5/36e5), m = Math.floor(ms%36e5/6e4), s = Math.floor(ms%6e4/1e3);
@@ -340,14 +321,12 @@ const SEASON = {
     } else {
       countdown = '<div class="count-label"><span>Season complete — thanks for a great spring!</span><span class="live-pill">Final</span></div>';
     }
-    const played = (SEASON.results||[]).length;
     return '<header class="hero"><div class="hero-top"><img class="logo" src="' + esc(B.logo) + '" alt="Dynamic Prep logo">' +
       '<div><h1>' + esc(B.team) + '<span>' + esc(B.sport) + '</span></h1><div class="sub">' + esc(B.season) + ' · ' + esc(B.label) + '</div></div></div>' + countdown + '</header>' +
       '<div class="section">' +
         '<div class="stats"><div class="stat"><b>' + trips.length + '</b><small>Road trips</small></div><div class="stat"><b>' + totalGames + '+</b><small>Games</small></div><div class="stat"><b>' + states + '</b><small>States</small></div></div>' +
         ((SEASON.announcements||[]).length ? '<h2>Team updates</h2>' + SEASON.announcements.map(a => '<div class="card ann"><div class="d">' + esc(a.date) + ' · Coaching staff</div><div style="margin-top:2px">' + esc(a.text) + '</div></div>').join('') : '') +
         (nt ? '<h2>' + (isLive(nt) ? 'On the road now' : 'Next up') + '</h2>' + tripCard(nt) : '') +
-        '<h2>Season record</h2><a class="card" href="#scores" style="display:flex;align-items:center;justify-content:space-between;color:inherit"><div><div class="oz" style="font-size:32px;font-weight:700;line-height:1">' + rec.w + '–' + rec.l + (rec.tie ? '–' + rec.tie : '') + '</div><div class="meta" style="margin-top:4px">' + (played ? played + ' of ' + totalGames + '+ games played' : 'Season opens ' + dateText(trips[0])) + '</div></div><span class="btn dark">Scores ›</span></a>' +
         '<h2>Season road map</h2>' + routeMap() +
       '</div>';
   }
@@ -364,15 +343,13 @@ const SEASON = {
   function trip(id){
     const t = trips.find(x => x.id === id); if (!t) return season();
     const lg = t.lg, n = now(), days = Math.ceil((t.s - n)/864e5);
-    const res = (SEASON.results||[]).filter(r => r.trip === t.id);
     const gl = lg.gamesDetail || [];
     const count = t.games || 0;
     let games = '';
     for (let k = 0; k < Math.max(count, gl.length, t.games == null ? 1 : 0); k++){
-      const g = gl[k] || {}, r = res[k];
+      const g = gl[k] || {};
       games += '<div class="game"><div class="gnum">' + (k+1) + '</div><div class="g"><b>' + (g.opp ? esc(g.opp) : (t.kind === 'Tournament' || t.kind === 'Conference' ? 'Opponent TBA' : 'vs ' + esc(t.title))) + '</b>' +
-        '<div class="meta" style="margin-top:2px">' + (g.day ? esc(g.day) + ' · ' : '') + (g.time ? esc(g.time) : '<span class="tba">Time TBA</span>') + '</div></div>' +
-        (r ? '<div class="score ' + (r.us > r.them ? 'w' : r.us < r.them ? 'l' : '') + '">' + (r.us > r.them ? 'W ' : r.us < r.them ? 'L ' : 'T ') + r.us + '–' + r.them + '</div>' : '') + '</div>';
+        '<div class="meta" style="margin-top:2px">' + (g.day ? esc(g.day) + ' · ' : '') + (g.time ? esc(g.time) : '<span class="tba">Time TBA</span>') + '</div></div></div>';
     }
     if (t.maxGames) games += '<div class="meta" style="padding-top:10px">Possible additional games ' + (count+1) + '–' + t.maxGames + ' depending on bracket results.</div>';
     const status = isLive(t) ? '● On the road now' : (t.e < n ? 'Trip complete' : (t.dateText ? 'Dates TBA' : (days <= 1 ? 'Departs tomorrow' : days + ' days away')));
@@ -397,22 +374,6 @@ const SEASON = {
         '<h2>Weather</h2><div class="card" id="wx"><div class="meta" style="margin:0">Loading forecast…</div></div>' +
         '<div class="row"><button class="btn dark wide" data-ics="' + t.id + '">📅 Add this trip to my calendar</button></div>' +
       '</div>';
-  }
-
-  function scores(){
-    const rec = record(), res = SEASON.results || [];
-    const byTrip = trips.map(t => {
-      const rs = res.filter(r => r.trip === t.id);
-      const rows = rs.length ? rs.map(r => '<div class="game"><div class="g"><b>vs ' + esc(r.opp) + '</b></div><div class="score ' + (r.us > r.them ? 'w' : r.us < r.them ? 'l' : '') + '">' + (r.us > r.them ? 'W ' : r.us < r.them ? 'L ' : 'T ') + r.us + '–' + r.them + '</div></div>').join('')
-        : '<div class="game"><div class="g"><div class="meta" style="margin:0">' + (t.e < now() ? 'Scores not posted' : 'Scores post here after each game') + '</div></div></div>';
-      return '<div class="card" style="padding:12px 16px 4px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3 style="font-size:17px">' + esc(t.title) + '</h3><span class="meta" style="margin:0;white-space:nowrap">' + esc(dateText(t)) + '</span></div>' + rows + '</div>';
-    }).join('');
-    const pct = Math.round(res.length / Math.max(totalGames,1) * 100);
-    return '<div class="page-head"><h1>Scores</h1><p>' + esc(B.team) + ' ' + esc(B.sport) + ' · ' + esc(B.season) + '</p></div><div class="section">' +
-      '<div class="record" style="margin-top:8px"><b>' + rec.w + '–' + rec.l + (rec.tie ? '–' + rec.tie : '') + '</b><small>Season record</small>' +
-      '<div class="split"><span>' + res.length + ' played</span><span>' + Math.max(totalGames - res.length, 0) + '+ to go</span></div></div>' +
-      '<div class="card"><div class="meta" style="margin:0">Season progress</div><div class="progress"><i style="width:' + pct + '%"></i></div></div>' +
-      byTrip + '</div>';
   }
 
   const PACK_KEY = 'teamtrvl-pack-dynamicprep-2027';
@@ -541,10 +502,9 @@ const SEASON = {
     home:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
     season:'<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/>',
     next:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
-    scores:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
   };
-  const labels = {home:'Home', season:'Season', next:'Next Trip', scores:'Scores', more:'Info'};
+  const labels = {home:'Home', season:'Season', next:'Next Trip', more:'Info'};
   let timer = null;
 
   function render(){
@@ -552,7 +512,7 @@ const SEASON = {
     let page = h, html;
     if (h.startsWith('trip/')) { const id = h.slice(5); html = trip(id); page = (nextTrip() && nextTrip().id === id) ? 'next' : 'season'; }
     else if (h === 'next') { const nt = nextTrip() || trips[trips.length-1]; html = trip(nt.id); }
-    else if ({home,season,scores,more}[h]) html = {home,season,scores,more}[h]();
+    else if ({home,season,more}[h]) html = {home,season,more}[h]();
     else { page = 'home'; html = home(); }
     $app.innerHTML = html + '<footer>' + esc(B.team) + ' ' + esc(B.sport) + ' · ' + esc(B.school) + '<br>Made with TeamTrvl</footer>';
     $nav.innerHTML = Object.keys(labels).map(k => '<a href="#' + k + '" class="' + (k === page ? 'on' : '') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + icons[k] + '</svg>' + labels[k] + '</a>').join('');
