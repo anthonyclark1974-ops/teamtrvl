@@ -153,6 +153,21 @@
   .sheet .x{border:0;background:#efeff2;color:var(--ink);width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;flex:none}
   .sheet .map{width:100%;height:min(50vh,360px);border:0;border-radius:12px;background:#efeff2;display:block}
   .sheet p{color:var(--muted);font-size:14px;margin-top:10px}
+  /* Add-to-home-screen sheet */
+  .a2hs h3{font-size:22px;margin-top:2px}
+  .a2hs .lead{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+  .a2hs .lead img{width:52px;height:52px;border-radius:12px;flex:none}
+  .a2hs .tabs{display:flex;gap:6px;background:#efeff2;border-radius:10px;padding:4px;margin:12px 0 4px}
+  .a2hs .tabs button{flex:1;border:0;border-radius:8px;padding:9px;font-weight:700;font-size:14px;background:transparent;color:var(--muted);cursor:pointer}
+  .a2hs .tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+  .a2hs ol{list-style:none;margin:10px 0 4px;padding:0;counter-reset:s}
+  .a2hs li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .a2hs li:last-child{border-bottom:0}
+  .a2hs li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font:700 13px/26px var(--head);text-align:center}
+  .a2hs .ico{display:inline-flex;vertical-align:-5px;width:22px;height:22px;border-radius:6px;background:#efeff2;align-items:center;justify-content:center;margin:0 2px}
+  .a2hs .ico svg{width:16px;height:16px}
+  .a2hs .tip{font-size:13px;color:var(--muted);margin-top:6px}
+  .a2hs-card{display:flex;align-items:center;gap:12px;cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit}
   @keyframes up{from{transform:translateY(100%)}to{transform:none}}
   @keyframes fade{from{opacity:0}}
   @media (prefers-reduced-motion:reduce){.sheet,.sheet-bg{animation:none}}
@@ -197,7 +212,15 @@ const SEASON = {
   ],
   // Per-trip logistics filled in by staff as they're booked (keyed by trip id).
   // Fields: travel, depart, return, hotel, hotelAddress, venue, venueAddress, uniform, meals, gamesDetail:[{day,time,opp}]
-  logistics: {},
+  logistics: {
+    prestonwood: { venue:"Graham Field · Prestonwood Christian Academy", venueAddress:"6801 W Park Blvd, Plano, TX 75093" },
+    cornerstone: { venue:"Cornerstone Christian Schools", venueAddress:"17702 NW Military Hwy, San Antonio, TX 78257" },
+    jp2:         { venue:"John Paul II High School", venueAddress:"900 Coit Rd, Plano, TX 75075", venueCheck:true },
+    hoover:      { venue:"Hoover Met Complex", venueAddress:"900 Champions Way, Hoover, AL 35244", venueCheck:true },
+    mansfield:   { venue:"Dallas Baptist University", venueAddress:"3000 Mountain Creek Pkwy, Dallas, TX 75211", venueCheck:true },
+    legendary:   { venue:"Legendary Prep Academy", venueAddress:"9382 E Bahia Dr, Scottsdale, AZ 85260", venueCheck:true },
+    bennett:     { venue:"Baseball USA · The Bennett School", venueAddress:"2626 W Sam Houston Pkwy N, Houston, TX 77043" }
+  },
 
   // Final scores: { trip:"cornerstone", opp:"Cornerstone Christian", us:5, them:3 }
   results: [],
@@ -235,6 +258,7 @@ const SEASON = {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const tba = v => (v === undefined || v === null || v === '' || v === 'TBA') ? '<span class="tba">TBA</span>' : esc(v);
   const D = s => new Date(s + 'T00:00:00');
+  const gmaps = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const DAY = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
@@ -363,8 +387,10 @@ const SEASON = {
         '<h2>Where we\'ll be</h2>' +
           '<div class="card"><span class="chip">Hotel</span><h3 style="margin-top:6px">' + tba(lg.hotel) + '</h3>' + (lg.hotelAddress ? '<div class="meta">' + esc(lg.hotelAddress) + '</div>' : '') + '</div>' +
           '<div class="card"><span class="chip">Ballpark</span><h3 style="margin-top:6px">' + tba(lg.venue) + '</h3>' + (lg.venueAddress ? '<div class="meta">' + esc(lg.venueAddress) + '</div>' : '') +
+          (lg.venueCheck ? '<div class="meta">Field location to be confirmed by coaches</div>' : '') +
           '<div class="row"><button class="btn" data-map="' + esc(lg.venueAddress || lg.venue || t.city) + '" data-name="' + esc(lg.venue || t.city) + '">🗺️ Map</button>' +
-          (lg.hotelAddress ? '<button class="btn ghost" data-map="' + esc(lg.hotelAddress) + '" data-name="' + esc(lg.hotel) + '">Hotel map</button>' : '') + '</div></div>' +
+          '<a class="btn ghost" href="' + gmaps(lg.venueAddress || t.city) + '" target="_blank" rel="noopener">Google Maps ↗</a>' +
+          (lg.hotelAddress ? '<button class="btn ghost" data-map="' + esc(lg.hotelAddress) + '" data-name="' + esc(lg.hotel) + '">Hotel map</button><a class="btn ghost" href="' + gmaps(lg.hotelAddress) + '" target="_blank" rel="noopener">Hotel in Google Maps ↗</a>' : '') + '</div></div>' +
         '<h2>Weather</h2><div class="card" id="wx"><div class="meta" style="margin:0">Loading forecast…</div></div>' +
         '<div class="row"><button class="btn dark wide" data-ics="' + t.id + '">📅 Add this trip to my calendar</button></div>' +
       '</div>';
@@ -398,6 +424,7 @@ const SEASON = {
     const faq = SEASON.info.map(f => '<details><summary>' + esc(f.q) + '</summary><p>' + esc(f.a) + '</p></details>').join('');
     const links = SEASON.links.map(l => l.url ? '<a class="btn ghost" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + ' ↗</a>' : '<span class="btn ghost" style="opacity:.55">' + esc(l.label) + ' · link TBA</span>').join('');
     return '<div class="page-head"><h1>Team Info</h1><p>' + esc(B.school) + '</p></div><div class="section">' +
+      (isStandalone() ? '' : '<h2>Get the app</h2><div class="card"><button class="a2hs-card" id="a2hs-open" style="background:none;border:0;padding:0"><img src="' + esc(B.logo) + '" alt="" style="width:44px;height:44px;border-radius:10px;flex:none"><div style="flex:1"><b>Add to your home screen</b><div class="meta" style="margin-top:2px">iPhone and Android steps</div></div><span style="color:#b5b5bd;font-size:22px">›</span></button></div>') +
       '<h2>Coaches & staff</h2>' + contacts +
       '<h2>Road trip packing list</h2><div class="card" style="padding:4px 14px">' + pack + '</div>' +
       '<h2>Good to know</h2><div class="card" style="padding:2px 14px">' + faq + '</div>' +
@@ -435,6 +462,57 @@ const SEASON = {
       '<div class="row"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">Get directions ↗</a></div></div>';
     sheetEl.addEventListener('click', ev => { if (ev.target === sheetEl || ev.target.closest('.x')) closeMap(); });
     document.body.appendChild(sheetEl); document.body.style.overflow = 'hidden';
+  }
+
+  /* ---------- Add to Home Screen instructions ---------- */
+  const A2HS_KEY = 'teamtrvl-a2hs-hide';
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/.test(ua);
+  const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  let installEvt = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+  const ICO_SHARE = '<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span>';
+  const ICO_PLUS = '<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>';
+  const ICO_DOTS = '<span class="ico"><svg viewBox="0 0 24 24" fill="#333"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span>';
+  const steps = {
+    iphone: '<ol><li><div>Open this page in <b>Safari</b> (Chrome on iPhone works too).</div></li>' +
+      '<li><div>Tap the <b>Share</b> button ' + ICO_SHARE + ' at the bottom of the screen. Don’t see it? Tap <b>•••</b> first.</div></li>' +
+      '<li><div>Scroll down and tap <b>Add to Home Screen</b> ' + ICO_PLUS + '</div></li>' +
+      '<li><div>Tap <b>Add</b>. The team logo appears on your home screen like any other app.</div></li></ol>',
+    android: '<ol><li><div>Open this page in <b>Chrome</b>.</div></li>' +
+      '<li><div>Tap the <b>menu</b> ' + ICO_DOTS + ' in the top-right corner.</div></li>' +
+      '<li><div>Tap <b>Add to Home screen</b> (some phones say <b>Install app</b>).</div></li>' +
+      '<li><div>Tap <b>Add</b> or <b>Install</b>. The team logo appears on your home screen.</div></li></ol>' +
+      '<div class="tip">Samsung Internet: tap the menu ≡ at the bottom, then <b>Add page to → Home screen</b>.</div>'
+  };
+  function openA2HS(auto){
+    closeMap();
+    let tab = isAndroid ? 'android' : 'iphone';
+    sheetEl = document.createElement('div'); sheetEl.className = 'sheet-bg';
+    const draw = () => {
+      sheetEl.innerHTML = '<div class="sheet a2hs" role="dialog" aria-modal="true" aria-label="Add to home screen"><div class="grab"></div>' +
+        '<div class="sheet-head"><div class="lead"><img src="' + esc(B.logo) + '" alt=""><div><div class="meta" style="margin:0">Save the team app</div><h3>Add to your home screen</h3></div></div><button class="x" aria-label="Close">×</button></div>' +
+        '<p style="margin:0">One tap to every trip, game time and update — no app store, no login.</p>' +
+        (installEvt && tab === 'android' ? '<div class="row"><button class="btn wide" id="a2hs-install">Install app</button></div>' : '') +
+        '<div class="tabs" role="tablist"><button data-tab="iphone" class="' + (tab === 'iphone' ? 'on' : '') + '">iPhone</button><button data-tab="android" class="' + (tab === 'android' ? 'on' : '') + '">Android</button></div>' +
+        steps[tab] +
+        '<div class="row">' + (auto ? '<button class="btn ghost" id="a2hs-later">Remind me later</button><button class="btn" id="a2hs-done" style="flex:1;justify-content:center">Done — don’t show again</button>' : '<button class="btn wide" id="a2hs-ok">Got it</button>') + '</div></div>';
+      sheetEl.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(); });
+      const inst = sheetEl.querySelector('#a2hs-install'); if (inst) inst.onclick = () => { installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; closeMap(); }); };
+      const done = sheetEl.querySelector('#a2hs-done'); if (done) done.onclick = () => { try { localStorage.setItem(A2HS_KEY, 'never'); } catch(e){} closeMap(); };
+      const later = sheetEl.querySelector('#a2hs-later'); if (later) later.onclick = () => { try { localStorage.setItem(A2HS_KEY, String(Date.now() + 3*864e5)); } catch(e){} closeMap(); };
+      const ok = sheetEl.querySelector('#a2hs-ok'); if (ok) ok.onclick = closeMap;
+    };
+    draw();
+    sheetEl.addEventListener('click', ev => { if (ev.target === sheetEl || ev.target.closest('.x')) { if (auto) { try { localStorage.setItem(A2HS_KEY, String(Date.now() + 3*864e5)); } catch(e){} } closeMap(); } });
+    document.body.appendChild(sheetEl); document.body.style.overflow = 'hidden';
+  }
+  function maybeAutoA2HS(){
+    if (isStandalone() || !(isIOS || isAndroid)) return;
+    let v = null; try { v = localStorage.getItem(A2HS_KEY); } catch(e){}
+    if (v === 'never' || (v && +v > Date.now())) return;
+    setTimeout(() => { if (!sheetEl) openA2HS(true); }, 2500);
   }
 
   /* ---------- Calendar (.ics) ---------- */
@@ -482,6 +560,7 @@ const SEASON = {
     document.querySelectorAll('[data-ics]').forEach(b => b.onclick = () => { const x = trips.find(y => y.id === b.dataset.ics); ics([x], 'Dynamic-Prep-' + x.id); });
     document.querySelectorAll('[data-map]').forEach(b => b.onclick = () => openMap(b.dataset.map, b.dataset.name));
     ['share','share2'].forEach(id => { const s = document.getElementById(id); if (s) s.onclick = share; });
+    const ao = document.getElementById('a2hs-open'); if (ao) ao.onclick = () => openA2HS(false);
     document.querySelectorAll('.check').forEach(el => el.onclick = () => {
       const i = +el.dataset.i; let d = getPack(); d = d.includes(i) ? d.filter(x => x !== i) : d.concat(i); setPack(d); const y = scrollY; render(); scrollTo(0,y);
     });
@@ -496,6 +575,7 @@ const SEASON = {
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeMap(); });
   addEventListener('hashchange', () => { closeMap(); render(); scrollTo(0,0); });
   render();
+  maybeAutoA2HS();
 })();
 </script>
 </body>
