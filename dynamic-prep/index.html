@@ -121,6 +121,33 @@
   summary::after{content:"+";float:right;color:var(--muted);font-weight:700}
   details[open] summary::after{content:"–"}
   details p{color:var(--muted);font-size:14px;margin-top:8px;white-space:pre-line}
+  .list-head{display:flex;justify-content:space-between;align-items:center;margin:14px 4px 8px}
+  .list-head h2{margin:0}
+  .clear{border:0;background:none;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;padding:4px}
+
+  /* Game day / practice day */
+  .seg{position:relative;z-index:1;display:flex;gap:6px;background:var(--blk2);border-radius:10px;padding:4px;margin-top:14px}
+  .seg a{flex:1;text-align:center;padding:9px 6px;border-radius:8px;font-weight:700;font-size:14px;color:#a5a5ad}
+  .seg a.on{background:var(--red);color:#fff}
+  .tl{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .tl:last-child{border-bottom:0}
+  .tl .t{flex:none;width:78px;font:600 16px/1.1 var(--head);color:var(--red)}
+  .tl .t small{display:block;margin-top:3px;font:700 10px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .tl .b{flex:1;min-width:0}
+  .tl .b b{font-weight:600}
+  .tl .b p{margin-top:2px}
+  .tl.key .t{color:var(--blk)}
+  .tl.key .b b{font-family:var(--head);font-size:18px;text-transform:uppercase}
+  .focus{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .focus div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .focus b{display:block;font:600 16px/1.2 var(--head);text-transform:uppercase}
+  .focus small{display:block;color:var(--muted);font-size:13px;margin-top:3px;line-height:1.35}
+  .steps{list-style:none;counter-reset:w}
+  .steps li{counter-increment:w;display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .steps li:last-child{border-bottom:0}
+  .steps li::before{content:counter(w);flex:none;width:24px;height:24px;border-radius:50%;background:var(--blk);color:#fff;font:700 12px/24px var(--head);text-align:center}
+  .gd-card{display:flex;align-items:center;gap:14px;color:inherit}
+  .gd-ico{flex:none;width:48px;height:48px;border-radius:12px;background:var(--blk);display:flex;align-items:center;justify-content:center;font-size:24px}
   .sponsor{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .sponsor div{border:1.5px dashed #c9c9d1;border-radius:12px;padding:18px 8px;text-align:center;color:#8a8a93;font-size:13px;font-weight:600}
 
@@ -225,6 +252,61 @@ const SEASON = {
     "Catcher's gear (if needed)", "Water bottle + snacks", "Sunscreen", "School laptop + charger", "Photo ID (flights)", "Phone charger"
   ],
 
+  // Game day: "before" = minutes before first pitch. Times are a sample routine until coaches confirm.
+  gameDay: {
+    note: "Typical game-day routine. Times count back from first pitch; coaches confirm each trip and post changes in Team updates.",
+    timeline: [
+      { before:120, title:"Arrive at the ballpark", detail:"Full uniform. Check in with coaches at the dugout." },
+      { before:105, title:"Team stretch + dynamic warm-up", detail:"Jog, bands and dynamic stretching. Get loose and get a good sweat going." },
+      { before:85,  title:"Throwing program", detail:"Partner catch building to long toss." },
+      { before:65,  title:"Batting practice / hitting cages", detail:"Cage location and times posted for each trip." },
+      { before:35,  title:"Infield / outfield", detail:"Pregame defense." },
+      { before:15,  title:"Dugout, lineup and final reminders" },
+      { before:0,   title:"First pitch", key:true }
+    ],
+    warmup: [
+      "Light jog and form running to break a sweat",
+      "Band work: shoulders, arm circles, hips",
+      "Dynamic stretches: leg swings, lunges, high knees, butt kicks",
+      "Agility and sprint starts",
+      "Arm care before throwing"
+    ]
+  },
+
+  // Practice day: sample schedule. Edit times and blocks to match the real practice plan.
+  practiceDay: {
+    note: "Sample practice day. Coaches set the real times and focus for each week.",
+    length: "2½ hrs",
+    timeline: [
+      { time:"3:15 pm", title:"Arrive at the field", detail:"Practice gear, cleats, glove, bats, bands." },
+      { time:"3:30 pm", title:"Warm-up + arm care", detail:"Bands, dynamic stretch, throwing program." },
+      { time:"4:00 pm", title:"Fielding + throwing", detail:"Position work, footwork, team defense." },
+      { time:"4:45 pm", title:"Hitting", detail:"Cages, tee and front toss, live BP." },
+      { time:"5:30 pm", title:"Agility + resistance training", detail:"Speed, agility and strength work." },
+      { time:"6:00 pm", title:"Wrap-up + pickup", key:true }
+    ],
+    focus: [
+      { name:"Hitting",    text:"Cages, tee work, front toss, live BP" },
+      { name:"Fielding",   text:"Position work, footwork, team defense" },
+      { name:"Throwing",   text:"Arm care, long toss, accuracy" },
+      { name:"Agility",    text:"Speed, first-step quickness, base running" },
+      { name:"Resistance", text:"Bands and strength training" },
+      { name:"Conditioning", text:"Sprints and recovery" }
+    ]
+  },
+
+  // Checklists (each phone keeps its own check marks).
+  playerBag: [
+    "Bats (game + BP)", "Batting gloves", "Glove (+ backup)", "Batting helmet", "Cleats + turf shoes",
+    "Full uniform: jersey, pants, belt, socks, hat", "Grip tape / athletic tape", "Stretch bands",
+    "Catcher's gear (if needed)", "Water bottle + electrolyte drink", "Sunscreen + sunglasses"
+  ],
+  parentBag: [
+    "Photo ID", "Tickets, wristbands or gate admission", "Cash or card for parking and gate",
+    "Folding chairs or stadium seats", "Shade umbrella or canopy", "Sunscreen, hat, sunglasses",
+    "Rain jacket or blanket (check the forecast)", "Cooler with water and snacks", "Phone charger / battery pack"
+  ],
+
   info: [
     { q:"How do players travel?", a:"Each trip page shows the travel plan, departure and return times as soon as they're booked." },
     { q:"What about schoolwork on the road?", a:"Players bring their laptop to keep up with classes on the road. The academy's travel and schoolwork policy goes here." },
@@ -327,6 +409,7 @@ const SEASON = {
         '<div class="stats"><div class="stat"><b>' + trips.length + '</b><small>Road trips</small></div><div class="stat"><b>' + totalGames + '+</b><small>Games</small></div><div class="stat"><b>' + states + '</b><small>States</small></div></div>' +
         ((SEASON.announcements||[]).length ? '<h2>Team updates</h2>' + SEASON.announcements.map(a => '<div class="card ann"><div class="d">' + esc(a.date) + ' · Coaching staff</div><div style="margin-top:2px">' + esc(a.text) + '</div></div>').join('') : '') +
         (nt ? '<h2>' + (isLive(nt) ? 'On the road now' : 'Next up') + '</h2>' + tripCard(nt) : '') +
+        gdCard() +
         '<h2>Season road map</h2>' + routeMap() +
       '</div>';
   }
@@ -372,19 +455,60 @@ const SEASON = {
           '<a class="btn ghost" href="' + gmaps(lg.venueAddress || t.city) + '" target="_blank" rel="noopener">Google Maps ↗</a>' +
           (lg.hotelAddress ? '<button class="btn ghost" data-map="' + esc(lg.hotelAddress) + '" data-name="' + esc(lg.hotel) + '">Hotel map</button><a class="btn ghost" href="' + gmaps(lg.hotelAddress) + '" target="_blank" rel="noopener">Hotel in Google Maps ↗</a>' : '') + '</div></div>' +
         '<h2>Weather</h2><div class="card" id="wx"><div class="meta" style="margin:0">Loading forecast…</div></div>' +
+        (SEASON.gameDay ? '<h2>Game day</h2>' + gdCard() : '') +
         '<div class="row"><button class="btn dark wide" data-ics="' + t.id + '">📅 Add this trip to my calendar</button></div>' +
       '</div>';
   }
 
+  /* ---------- Checklists (check marks saved on this phone) ---------- */
   const PACK_KEY = 'teamtrvl-pack-dynamicprep-2027';
-  function getPack(){ try { return JSON.parse(localStorage.getItem(PACK_KEY) || '[]'); } catch(e){ return window.__pack || []; } }
-  function setPack(v){ window.__pack = v; try { localStorage.setItem(PACK_KEY, JSON.stringify(v)); } catch(e){} }
+  const listKey = k => k === 'pack' ? PACK_KEY : 'teamtrvl-check-dynamicprep-2027-' + k;
+  const memLists = {};
+  function getList(k){ try { return JSON.parse(localStorage.getItem(listKey(k)) || '[]'); } catch(e){ return memLists[k] || []; } }
+  function setList(k, v){ memLists[k] = v; try { localStorage.setItem(listKey(k), JSON.stringify(v)); } catch(e){} }
+  const getPack = () => getList('pack');
+  function checklist(k, items){
+    const done = getList(k);
+    return (items || []).map((p,i) => '<div class="check' + (done.includes(i) ? ' done' : '') + '" data-k="' + k + '" data-i="' + i + '"><div class="box">' + (done.includes(i) ? '✓' : '') + '</div><span>' + esc(p) + '</span></div>').join('');
+  }
+  function listBlock(k, title, items){
+    if (!items || !items.length) return '';
+    const n = getList(k).length;
+    return '<div class="list-head"><h2>' + esc(title) + '</h2>' + (n ? '<button class="clear" data-clear="' + k + '">Clear ' + n + '/' + items.length + '</button>' : '') + '</div>' +
+      '<div class="card" style="padding:4px 14px">' + checklist(k, items) + '</div>';
+  }
+
+  /* ---------- Game day / Practice day ---------- */
+  const before = m => { if (!m) return 'Game time'; const h = Math.floor(m/60), r = m % 60; return (h ? h + ' hr' : '') + (h && r ? ' ' : '') + (r ? r + ' min' : '') + ' before'; };
+  const offset = m => { if (!m) return '0:00'; return '−' + Math.floor(m/60) + ':' + String(m % 60).padStart(2,'0'); };
+  function gameday(mode){
+    const practice = mode === 'practice';
+    const G = SEASON.gameDay || {}, P = SEASON.practiceDay || {};
+    const X = practice ? P : G;
+    const rows = (X.timeline || []).map(r => '<div class="tl' + (r.key ? ' key' : '') + '"><div class="t">' +
+      (practice ? esc(r.time) : offset(r.before) + '<small>' + before(r.before) + '</small>') + '</div>' +
+      '<div class="b"><b>' + esc(r.title) + '</b>' + (r.detail ? '<p>' + esc(r.detail) + '</p>' : '') + '</div></div>').join('');
+    return '<div class="page-head"><h1>' + (practice ? 'Practice Day' : 'Game Day') + '</h1><p>' + (practice ? 'Arrival, length and what we work on' : 'Arrival, warm-up and what to bring') + '</p>' +
+      '<div class="seg"><a href="#gameday" class="' + (practice ? '' : 'on') + '">⚾ Game day</a><a href="#practice" class="' + (practice ? 'on' : '') + '">🏋️ Practice day</a></div></div>' +
+      '<div class="section">' +
+        (X.note ? '<div class="card ann"><div>' + esc(X.note) + '</div></div>' : '') +
+        (practice && P.length ? '<div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat"><b>' + esc((P.timeline||[])[0] ? P.timeline[0].time.replace(/ ?[ap]m$/,'') : '—') + '</b><small>Arrive</small></div><div class="stat"><b style="font-size:22px;line-height:30px">' + esc(P.length) + '</b><small>Practice length</small></div></div>' : '') +
+        '<h2>' + (practice ? 'Practice schedule' : 'Countdown to first pitch') + '</h2><div class="card" style="padding:2px 16px">' + rows + '</div>' +
+        (practice && (P.focus||[]).length ? '<h2>What we work on</h2><div class="focus">' + P.focus.map(f => '<div><b>' + esc(f.name) + '</b><small>' + esc(f.text) + '</small></div>').join('') + '</div>' : '') +
+        (!practice && (G.warmup||[]).length ? '<h2>Warm-up</h2><div class="card" style="padding:2px 16px"><ol class="steps">' + G.warmup.map(w => '<li>' + esc(w) + '</li>').join('') + '</ol></div>' : '') +
+        listBlock('player', 'Player bag', SEASON.playerBag) +
+        (practice ? '' : listBlock('parent', 'Parent checklist', SEASON.parentBag)) +
+        (practice ? '' : '<p class="meta" style="text-align:center;margin-top:12px">Tip: tap Clear before each trip to start a fresh checklist.</p>') +
+      '</div>';
+  }
+  const gdCard = () => (SEASON.gameDay || SEASON.practiceDay) ?
+    '<a class="card gd-card" href="#gameday"><div class="gd-ico">⚾</div><div style="flex:1"><h3>Game day ready?</h3><div class="meta" style="margin-top:2px">Arrival, warm-up, player bag and parent checklist</div></div><span style="color:#b5b5bd;font-size:22px">›</span></a>' : '';
 
   function more(){
     const done = getPack();
     const contacts = SEASON.contacts.map(c => '<div class="card"><div class="meta" style="margin:0">' + esc(c.role) + '</div><h3>' + tba(c.name) + '</h3>' +
       ((c.phone || c.email) ? '<div class="row">' + (c.phone ? '<a class="btn" href="tel:' + c.phone.replace(/[^\d+]/g,'') + '">Call</a><a class="btn ghost" href="sms:' + c.phone.replace(/[^\d+]/g,'') + '">Text</a>' : '') + (c.email ? '<a class="btn ghost" href="mailto:' + esc(c.email) + '">Email</a>' : '') + '</div>' : '<div class="meta">Contact info added before the season</div>') + '</div>').join('');
-    const pack = SEASON.packing.map((p,i) => '<div class="check' + (done.includes(i) ? ' done' : '') + '" data-i="' + i + '"><div class="box">' + (done.includes(i) ? '✓' : '') + '</div><span>' + esc(p) + '</span></div>').join('');
+    const pack = checklist('pack', SEASON.packing);
     const faq = SEASON.info.map(f => '<details><summary>' + esc(f.q) + '</summary><p>' + esc(f.a) + '</p></details>').join('');
     const links = SEASON.links.map(l => l.url ? '<a class="btn ghost" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + ' ↗</a>' : '<span class="btn ghost" style="opacity:.55">' + esc(l.label) + ' · link TBA</span>').join('');
     return '<div class="page-head"><h1>Team Info</h1><p>' + esc(B.school) + '</p></div><div class="section">' +
@@ -502,9 +626,10 @@ const SEASON = {
     home:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
     season:'<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/>',
     next:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    gameday:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2.5h4M12 2.5V5"/>',
     more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
   };
-  const labels = {home:'Home', season:'Season', next:'Next Trip', more:'Info'};
+  const labels = {home:'Home', season:'Season', next:'Next Trip', gameday:'Game Day', more:'Info'};
   let timer = null;
 
   function render(){
@@ -512,6 +637,7 @@ const SEASON = {
     let page = h, html;
     if (h.startsWith('trip/')) { const id = h.slice(5); html = trip(id); page = (nextTrip() && nextTrip().id === id) ? 'next' : 'season'; }
     else if (h === 'next') { const nt = nextTrip() || trips[trips.length-1]; html = trip(nt.id); }
+    else if (h === 'gameday' || h === 'practice') { html = gameday(h); page = 'gameday'; }
     else if ({home,season,more}[h]) html = {home,season,more}[h]();
     else { page = 'home'; html = home(); }
     $app.innerHTML = html + '<footer>' + esc(B.team) + ' ' + esc(B.sport) + ' · ' + esc(B.school) + '<br>Made with TeamTrvl</footer>';
@@ -525,8 +651,9 @@ const SEASON = {
     ['share','share2'].forEach(id => { const s = document.getElementById(id); if (s) s.onclick = share; });
     const ao = document.getElementById('a2hs-open'); if (ao) ao.onclick = () => openA2HS(false);
     document.querySelectorAll('.check').forEach(el => el.onclick = () => {
-      const i = +el.dataset.i; let d = getPack(); d = d.includes(i) ? d.filter(x => x !== i) : d.concat(i); setPack(d); const y = scrollY; render(); scrollTo(0,y);
+      const k = el.dataset.k || 'pack', i = +el.dataset.i; let d = getList(k); d = d.includes(i) ? d.filter(x => x !== i) : d.concat(i); setList(k, d); const y = scrollY; render(); scrollTo(0,y);
     });
+    document.querySelectorAll('[data-clear]').forEach(b => b.onclick = () => { setList(b.dataset.clear, []); const y = scrollY; render(); scrollTo(0,y); });
 
     clearInterval(timer);
     if (document.getElementById('cd')) timer = setInterval(() => {
