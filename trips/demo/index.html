@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Iceland Winter Getaway · Sample TeamTrvl App</title>
+<meta name="description" content="A sample TeamTrvl trip app: a day-by-day Iceland itinerary with bookings, flights, lodging, packing list and a jet lag plan.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1214">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Iceland Trip">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2f5f6;
+  --surface:#ffffff;
+  --surface-2:#e9eef0;
+  --fg:#101a1d;
+  --muted:#53666c;
+  --line:#d8e0e2;
+  --accent:#0f7a63;
+  --accent-fg:#ffffff;
+  --accent2:#6a4fd6;
+  --amber:#b4740e;
+  --amber-bg:#fdf1dd;
+  --amber-fg:#5c3a07;
+  --green-bg:#e3f3ec;
+  --green-fg:#0f5c47;
+  --blue-bg:#e8eef9;
+  --blue-fg:#2a4a8f;
+  --shadow: 0 1px 2px rgba(16,26,29,.05), 0 6px 20px -8px rgba(16,26,29,.18);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a1214;
+    --surface:#111d20;
+    --surface-2:#172629;
+    --fg:#eaf2f1;
+    --muted:#92a6a9;
+    --line:#223033;
+    --accent:#3ddcae;
+    --accent-fg:#05201a;
+    --accent2:#b1a0ff;
+    --amber:#f2b03d;
+    --amber-bg:#2e2311;
+    --amber-fg:#f6d591;
+    --green-bg:#0f2b22;
+    --green-fg:#5fe0b6;
+    --blue-bg:#15233c;
+    --blue-fg:#9db6ea;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px -10px rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a1214;
+  --surface:#111d20;
+  --surface-2:#172629;
+  --fg:#eaf2f1;
+  --muted:#92a6a9;
+  --line:#223033;
+  --accent:#3ddcae;
+  --accent-fg:#05201a;
+  --accent2:#b1a0ff;
+  --amber:#f2b03d;
+  --amber-bg:#2e2311;
+  --amber-fg:#f6d591;
+  --green-bg:#0f2b22;
+  --green-fg:#5fe0b6;
+  --blue-bg:#15233c;
+  --blue-fg:#9db6ea;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px -10px rgba(0,0,0,.6);
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{ margin:0; }
+body{
+  background:var(--bg);
+  color:var(--fg);
+  font-family:'Inter',system-ui,sans-serif;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+}
+body::before{
+  content:"";
+  position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px);
+  z-index:20; background:var(--surface);
+}
+h1,h2,h3,.display{ font-family:'Fraunces',Georgia,serif; text-wrap:balance; }
+.mono{ font-family:'JetBrains Mono',ui-monospace,monospace; font-variant-numeric:tabular-nums; }
+a{ color:inherit; }
+img{ max-width:100%; }
+[hidden]{ display:none !important; }
+
+.wrap{ max-width:760px; margin:0 auto; }
+
+header.top{
+  position:sticky; top:env(safe-area-inset-top,0px); z-index:15;
+  background:var(--surface);
+  border-bottom:1px solid var(--line);
+  padding-block:14px 0;
+}
+.topinner{ max-width:760px; margin:0 auto; }
+.brand{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.brand h1{ font-size:1.5rem; font-weight:600; margin:0; letter-spacing:-.01em; }
+.brand .dates{ color:var(--muted); font-size:.82rem; font-family:'JetBrains Mono',monospace; white-space:nowrap; }
+.stats{ display:flex; gap:8px; margin:10px 0 12px; flex-wrap:wrap; }
+.stat{
+  display:flex; align-items:baseline; gap:5px;
+  background:var(--surface-2); border:1px solid var(--line);
+  border-radius:8px; padding:5px 10px; font-size:.78rem; color:var(--muted);
+}
+.stat b{ font-family:'JetBrains Mono',monospace; color:var(--fg); font-size:.85rem; }
+a.stat{
+  text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  transition:background .12s ease, border-color .12s ease;
+}
+a.stat:hover{ border-color:var(--accent); }
+a.stat.active{ background:var(--accent); border-color:var(--accent); color:var(--accent-fg); }
+a.stat.active b{ color:var(--accent-fg); }
+
+nav.tabs{
+  display:flex; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch;
+  padding-bottom:12px; scrollbar-width:none;
+}
+nav.tabs::-webkit-scrollbar{ display:none; }
+nav.tabs a{
+  flex:0 0 auto; text-decoration:none;
+  display:flex; flex-direction:column; align-items:center; gap:1px;
+  padding:7px 13px; border-radius:10px;
+  border:1px solid var(--line); background:var(--surface);
+  font-size:.72rem; color:var(--muted); line-height:1.25;
+}
+nav.tabs a b{ color:var(--fg); font-size:.82rem; font-weight:600; }
+nav.tabs a.active{ background:var(--accent); border-color:var(--accent); color:var(--accent-fg); }
+nav.tabs a.active b{ color:var(--accent-fg); }
+nav.tabs a.sep{ margin-left:4px; padding-left:13px; border-left:1px solid var(--line); border-radius:10px; }
+
+nav.bottomnav{
+  position:fixed; left:0; right:0; bottom:0; z-index:20;
+  background:var(--surface); border-top:1px solid var(--line);
+  box-shadow:0 -4px 16px rgba(0,0,0,.08);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+nav.bottomnav .inner{
+  max-width:760px; margin:0 auto; display:flex;
+  padding:0 max(4px, env(safe-area-inset-left,0px)) 0 max(4px, env(safe-area-inset-right,0px));
+}
+nav.bottomnav a{
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+  padding:9px 2px 8px; text-decoration:none; color:var(--muted);
+  font-size:.64rem; font-weight:600; letter-spacing:.01em;
+  -webkit-tap-highlight-color:transparent; transition:color .12s ease;
+}
+nav.bottomnav a svg{ width:21px; height:21px; }
+nav.bottomnav a.active{ color:var(--accent); }
+
+main{ padding:18px 0 calc(82px + env(safe-area-inset-bottom,0px)); }
+.view{ display:none; }
+.view.active{ display:block; }
+
+.daytitle{ margin-bottom:4px; }
+.daytitle .eyebrow{ color:var(--accent); font-size:.72rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
+.daytitle h2{ font-size:1.35rem; font-weight:500; font-style:italic; margin:2px 0 14px; }
+
+.stop{ border-bottom:1px solid var(--line); }
+.stop:last-child{ border-bottom:none; }
+.stop > summary{
+  display:flex; gap:12px; align-items:flex-start;
+  padding:14px 0; cursor:pointer; list-style:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.stop > summary::-webkit-details-marker{ display:none; }
+.stop > summary::marker{ content:""; }
+.stop > summary:hover .title{ color:var(--accent); }
+.stop .time{
+  flex:0 0 64px; padding-top:2px;
+  font-family:'JetBrains Mono',monospace; font-size:.78rem; color:var(--muted);
+  white-space:nowrap;
+}
+.stop .body{ flex:1; min-width:0; }
+.stop .row1{ display:flex; align-items:flex-start; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.stop .title{ font-weight:600; font-size:.97rem; }
+.chevron{
+  flex:0 0 auto; width:16px; height:16px; margin-top:3px; color:var(--muted);
+  transition:transform .18s ease;
+}
+.stop[open] > summary .chevron{ transform:rotate(180deg); }
+.stop .details-content{
+  padding:0 0 16px 76px; margin-top:-4px;
+}
+.stop .details-content .hint{
+  font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.05em;
+  font-weight:600; margin-bottom:6px;
+}
+.stop .details-content .empty{ font-size:.82rem; color:var(--muted); font-style:italic; }
+.badge{
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:.68rem; font-weight:600; letter-spacing:.02em;
+  padding:2px 8px 2px 6px; border-radius:99px; white-space:nowrap;
+}
+.badge .dot{ width:6px; height:6px; border-radius:50%; background:currentColor; }
+.badge.status-booked{ background:var(--green-bg); color:var(--green-fg); }
+.badge.status-paid{ background:var(--blue-bg); color:var(--blue-fg); }
+.badge.status-todo{ background:var(--amber-bg); color:var(--amber-fg); }
+.badge.type{ background:var(--surface-2); color:var(--muted); font-weight:500; }
+
+.stop .notes{ color:var(--muted); font-size:.87rem; line-height:1.5; margin-top:4px; }
+.stop .conf{ margin-top:6px; font-size:.76rem; color:var(--muted); }
+.stop .conf b{ color:var(--fg); font-weight:600; }
+.linkrow{ display:flex; gap:14px; margin-top:7px; flex-wrap:wrap; }
+.linkrow a{
+  font-size:.76rem; font-weight:600; color:var(--accent); text-decoration:none;
+  display:inline-flex; align-items:center; gap:4px;
+}
+.linkrow a:hover{ text-decoration:underline; }
+.linkrow svg{ width:12px; height:12px; flex:none; }
+
+.ledger{ display:flex; flex-direction:column; gap:10px; }
+.lcard{
+  background:var(--surface); border:1px solid var(--line); border-radius:12px;
+  box-shadow:var(--shadow); overflow:hidden;
+}
+.lcard > summary{
+  display:flex; justify-content:space-between; gap:10px; align-items:flex-start;
+  padding:12px 14px; cursor:pointer; list-style:none; -webkit-tap-highlight-color:transparent;
+}
+.lcard > summary::-webkit-details-marker{ display:none; }
+.lcard > summary::marker{ content:""; }
+.lcard .chevron{ margin-top:2px; }
+.lcard[open] > summary .chevron{ transform:rotate(180deg); }
+.lcard .name{ font-weight:600; font-size:.92rem; }
+.lcard .cat{ color:var(--muted); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; }
+.lcard .cost{ font-family:'JetBrains Mono',monospace; font-weight:600; font-size:.92rem; white-space:nowrap; }
+.lcard .meta{ color:var(--muted); font-size:.8rem; margin-top:5px; }
+.lcard .conf{ margin-top:5px; font-size:.78rem; }
+.lcard .conf b{ font-family:'JetBrains Mono',monospace; }
+.lcard .details-content{ padding:0 14px 14px; border-top:1px solid var(--line); margin-top:-1px; padding-top:10px; }
+.lcard .hint{
+  font-size:.7rem; color:var(--muted); text-transform:uppercase; letter-spacing:.05em;
+  font-weight:600; margin-bottom:6px;
+}
+.qrbox{ margin-top:10px; }
+.qrbox img{
+  width:128px; height:128px; border-radius:8px; border:1px solid var(--line);
+  background:#fff; padding:6px; display:block;
+}
+.qrhint{ font-size:.72rem; color:var(--muted); margin-top:5px; }
+.totals{
+  display:flex; justify-content:space-between; align-items:baseline;
+  padding:14px 2px 4px; margin-top:4px; border-top:2px solid var(--line);
+}
+.totals .label{ font-size:.85rem; color:var(--muted); }
+.totals .amt{ font-family:'JetBrains Mono',monospace; font-size:1.3rem; font-weight:700; }
+
+.pgroup{ margin-bottom:20px; }
+.pgroup h3{ font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; color:var(--accent2); margin:0 0 8px; font-family:'Inter'; font-weight:700; }
+.pitem{ display:flex; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); align-items:flex-start; }
+.pitem:last-child{ border-bottom:none; }
+.pitem input[type=checkbox]{ margin-top:3px; width:16px; height:16px; accent-color:var(--accent); flex:none; }
+.pitem label{ font-size:.88rem; font-weight:500; display:block; }
+.pitem .sub{ color:var(--muted); font-size:.8rem; margin-top:1px; }
+.pitem.checked label, .pitem.checked .sub{ text-decoration:line-through; opacity:.5; }
+
+/* jet lag */
+.jl{ border:1px solid var(--line); background:var(--surface); border-radius:12px; box-shadow:var(--shadow); margin:0 0 14px; overflow:hidden; }
+.jl > summary{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 14px; cursor:pointer; list-style:none; -webkit-tap-highlight-color:transparent; }
+.jl > summary::-webkit-details-marker{ display:none; }
+.jl > summary::marker{ content:""; }
+.jl[open] > summary .chevron{ transform:rotate(180deg); }
+.jl .jlhead{ font-weight:600; font-size:.9rem; }
+.jl .jlsub{ color:var(--muted); font-size:.74rem; margin-top:1px; }
+.jl .jlbody{ padding:2px 14px 12px; border-top:1px solid var(--line); }
+.jlrow{ display:flex; gap:10px; align-items:baseline; padding:6px 0; border-bottom:1px dashed var(--line); font-size:.84rem; }
+.jlrow:last-child{ border-bottom:none; }
+.jlrow .t{ flex:0 0 118px; font-family:'JetBrains Mono',monospace; font-size:.74rem; color:var(--muted); }
+.jlk{ display:inline-flex; align-items:center; gap:5px; font-size:.68rem; font-weight:600; padding:2px 8px 2px 6px; border-radius:99px; white-space:nowrap; flex:none; }
+.jlk .dot{ width:7px; height:7px; border-radius:50%; background:currentColor; }
+.jlk.bright{ background:var(--amber-bg); color:var(--amber-fg); }
+.jlk.bright .dot{ background:var(--amber); box-shadow:0 0 0 2px rgba(242,176,61,.35); }
+.jlk.some{ background:var(--amber-bg); color:var(--amber-fg); opacity:.8; }
+.jlk.avoid{ background:var(--surface-2); color:var(--muted); }
+.jlk.avoid .dot{ background:transparent; border:1.5px solid currentColor; }
+.jlk.cafok{ background:var(--green-bg); color:var(--green-fg); }
+.jlk.cafno{ background:var(--surface-2); color:var(--muted); text-decoration:line-through; }
+.jlk.sleep{ background:var(--blue-bg); color:var(--blue-fg); }
+.jlk.nap{ background:var(--blue-bg); color:var(--blue-fg); opacity:.8; }
+.jlk.flight{ background:var(--surface-2); color:var(--accent2); }
+.jlk.info{ background:var(--surface-2); color:var(--fg); }
+.jlrow .txt{ flex:1; min-width:0; }
+.jlrow .txt small{ display:block; color:var(--muted); font-size:.74rem; margin-top:1px; }
+.jlnote{ font-size:.78rem; color:var(--amber-fg); background:var(--amber-bg); border-radius:8px; padding:7px 10px; margin-top:8px; line-height:1.45; }
+.jllink{ display:inline-block; margin-top:8px; font-size:.76rem; font-weight:600; color:var(--accent); text-decoration:none; }
+.jlintro{ color:var(--muted); font-size:.86rem; line-height:1.5; margin:-4px 0 12px; }
+.jlintro ul{ margin:6px 0 0; padding-left:18px; }
+.jlsec{ font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; color:var(--accent2); margin:18px 0 8px; font-family:'Inter'; font-weight:700; }
+.jllegend{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 6px; }
+@media (max-width:480px){ .jlrow .t{ flex-basis:96px; font-size:.7rem; } }
+
+footer{ text-align:center; color:var(--muted); font-size:.74rem; padding:10px 0 30px; line-height:1.55; }
+footer a{ color:var(--accent); font-weight:600; }
+
+@media (max-width:480px){
+  .brand h1{ font-size:1.25rem; }
+  .stop .time{ flex-basis:54px; font-size:.72rem; }
+  .stop .details-content{ padding-left:66px; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="top">
+  <div class="topinner">
+    <div class="brand">
+      <h1>Iceland Winter Getaway</h1>
+      <span class="dates">SAMPLE · DEC 29 – JAN 4</span>
+    </div>
+    <div class="stats" id="statRow"></div>
+    <nav class="tabs" id="tabRail"></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="views"></div>
+</main>
+
+<footer>Sample trip · 2 travelers · tap a confirmation to copy it<br><b>This is a sample app built by TeamTrvl.</b> The travelers and every confirmation number are made up. The flights, hotels, tours and restaurants are real places shown as an example, with dates moved to the 2027–28 holidays. Want one for your trip? Visit <a href="https://teamtrvl.com/trips/" target="_top">teamtrvl.com</a>.</footer>
+</div>
+
+<nav class="bottomnav" id="bottomNav"></nav>
+
+<script>
+(function(){
+
+/* ---------------- data ---------------- */
+const QR_GLACIER = null; // sample: no real ticket QR
+
+const DAYS = [
+ { id:"day-1", num:1, date:"Wed · Dec 29", theme:"Depart Dallas/Fort Worth", stops:[
+   { time:"11:41 AM", title:"DFW → ORD — AA2710", type:"Flight", status:"booked",
+     notes:"Nonstop, 2h 28m.",
+     conf:"SAMPLE-01", site:{label:"aa.com", url:"https://www.aa.com"},
+     map:"Dallas Fort Worth International Airport" },
+   { time:"6:30 PM", title:"ORD → KEF — Icelandair FI852", type:"Flight", status:"booked",
+     notes:"Departs 6:30pm (Terminal 5), arrives 6:45am Dec 30. Saga Premium, meal included. 2×32kg checked bags included per passenger.",
+     conf:"SAMPLE-02", site:{label:"icelandair.com", url:"https://www.icelandair.com"},
+     map:"Chicago O'Hare International Airport" },
+ ]},
+ { id:"day-2", num:2, date:"Thu · Dec 30", theme:"Arrival · Blue Lagoon · Reykjavik", stops:[
+   { time:"6:45 AM", title:"Arrive Keflavík (KEF)", type:"Flight", status:"booked",
+     notes:"Clear immigration, collect bags. Allow ~1.5 hrs to exit terminal.",
+     map:"Keflavik International Airport" },
+   { time:"7:30 AM", title:"Pick up Ford Kuga — Saga Car Rental", type:"Logistics", status:"booked",
+     notes:"4WD SUV, Premium Protection included.",
+     conf:"SAMPLE-03", site:{label:"sagacarrental.is", url:"https://sagacarrental.is"},
+     map:"Saga Car Rental Keflavik Airport" },
+   { time:"8:00 AM", title:"Blue Lagoon — Arrival Soak", type:"Spa", status:"booked",
+     notes:"Premium admission for 2, arrive 8:00 AM. Show the barcode/voucher from the confirmation email at check-in. Free cancellation up to 24 hrs before. Perfect jet-lag cure, 20 min from airport.",
+     conf:"SAMPLE-04", site:{label:"my.bluelagoon.com", url:"https://my.bluelagoon.com"},
+     map:"Blue Lagoon Iceland" },
+   { time:"11:00 AM", title:"Drive to Reykjavik", type:"Logistics",
+     notes:"~50 min from Blue Lagoon to city center." },
+   { time:"12:00 PM", title:"Check in — Alda Hotel", type:"Lodging", status:"booked",
+     notes:"King Deluxe w/ Balcony. Laugavegur city center. Refundable rate. Outdoor hot tub + sauna on site.",
+     conf:"SAMPLE-05", site:{label:"icelandhotelcollectionbyberjaya.com", url:"https://www.icelandhotelcollectionbyberjaya.com"},
+     map:"Alda Hotel Reykjavik, Laugavegur 66" },
+   { time:"12:00 PM", title:"Park the car — Stjörnuport garage", type:"Logistics",
+     notes:"Stjörnuport garage, Laugavegur 94 — about 200 m east of Alda. Open 7 AM–12 AM daily. 190 ISK first hour, 130 ISK each hour after. Car can stay overnight; hourly charges continue overnight.",
+     map:"Stjörnuport bílastæðahús, Laugavegur 94, Reykjavik" },
+   { time:"2:00 PM", title:"Explore Reykjavik — Hallgrímskirkja", type:"Sightseeing",
+     notes:"Iceland's iconic basalt cathedral. Take the elevator to the tower for panoramic city views.",
+     map:"Hallgrimskirkja Reykjavik" },
+   { time:"3:30 PM", title:"Sun Voyager + Old Harbour", type:"Sightseeing",
+     notes:"Iconic Viking ship sculpture. Great Northern Lights spot if skies clear tonight.",
+     map:"Sun Voyager Reykjavik" },
+   { time:"4:30 PM", title:"Perlan Museum", type:"Museum",
+     notes:"Immersive exhibits on glaciers, volcanoes & Northern Lights. Great trip orientation. Open 9am–9pm.",
+     site:{label:"perlan.is", url:"https://perlan.is"}, map:"Perlan Museum Reykjavik" },
+   { time:"6:00 PM", title:"ÓX Restaurant — ring doorbell", type:"Dining", status:"paid",
+     notes:"Michelin-starred speakeasy, 17 seats. Dinner starts 6:15pm. ~4 hr experience incl. cocktails & 20-course tasting menu. Prepaid in full for 2.",
+     conf:"SAMPLE-06", site:{label:"ox.restaurant", url:"https://ox.restaurant"},
+     map:"OX Restaurant Reykjavik" },
+   { time:"10:30 PM", title:"Return to Alda Hotel", type:"Logistics",
+     notes:"Short walk back along Laugavegur. Aurora check on the way — Vedur app." },
+ ]},
+ { id:"day-3", num:3, date:"Fri · Dec 31", theme:"Reykjavik · Sky Lagoon · Drive to Lodge (NYE!)", stops:[
+   { time:"9:00 AM", title:"Breakfast at Alda Hotel", type:"Dining",
+     notes:"Daily buffet breakfast included. Fuel up for the day." },
+   { time:"10:00 AM", title:"Checkout — Alda Hotel", type:"Logistics",
+     notes:"Checkout by 11am. Load car and head out." },
+   { time:"10:30 AM", title:"National Museum of Iceland", type:"Museum",
+     notes:"Iceland's premier history museum, Viking settlement to modern era. Free parking nearby.",
+     site:{label:"thjodminjasafn.is", url:"https://www.thjodminjasafn.is"}, map:"National Museum of Iceland" },
+   { time:"12:30 PM", title:"Lunch — Reykjavik city center", type:"Dining",
+     notes:"Try Café Loki (traditional Icelandic) near Hallgrímskirkja, or grab something on Laugavegur.",
+     map:"Cafe Loki Reykjavik" },
+   { time:"2:00 PM", title:"Sky Lagoon", type:"Spa", status:"todo",
+     notes:"Stunning clifftop geothermal pool overlooking the ocean. The 7-step Skjól ritual: lagoon, cold plunge, sauna, steam, mist, body scrub, shower. Book ahead.",
+     site:{label:"skylagoon.com", url:"https://www.skylagoon.com"}, map:"Sky Lagoon Reykjavik" },
+   { time:"5:00 PM", title:"Stock up — grocery stop", type:"Logistics",
+     notes:"Nettó or Bónus supermarket. Buy breakfast items, snacks, champagne for NYE at the lodge!",
+     map:"Bonus Supermarket Reykjavik" },
+   { time:"5:30 PM", title:"Drive to Panorama Glass Lodge West", type:"Logistics",
+     notes:"~55 min from Reykjavik to Akranes area. Smart lock code sent by email. Check in from 3pm." },
+   { time:"6:30 PM", title:"Check in — Glass cabin", type:"Lodging", status:"paid",
+     notes:"Panorama Glass Lodge West. Dates Dec 31–Jan 3. Private hot tub, glass ceiling, ocean + Snæfellsnes views. Bathrobes & slippers included.",
+     conf:"SAMPLE-07", site:{label:"panoramaglasslodge.com", url:"https://panoramaglasslodge.com"},
+     map:"Panorama Glass Lodge West Akranes" },
+   { time:"8:00 PM", title:"NYE Dinner at the lodge", type:"Dining",
+     notes:"Cook in the fully equipped kitchen, or bring something nice. Champagne in the hot tub!" },
+   { time:"12:00 AM", title:"New Year's midnight — hot tub + aurora", type:"Experience",
+     notes:"Watch fireworks on the horizon + Northern Lights from your glass cabin. Happy New Year!" },
+ ]},
+ { id:"day-4", num:4, date:"Sat · Jan 1", theme:"New Year's Day · Relax at Lodge", stops:[
+   { time:"Morning", title:"Slow start — coffee under the glass ceiling", type:"Experience",
+     notes:"Sleep in. Enjoy the lodge. Check aurora photos from last night." },
+   { time:"11:00 AM", title:"Explore Borgarnes area", type:"Sightseeing",
+     notes:"Short drive to Borgarnes town (~15 min). Waterfront walk, Settlement Centre museum, fjord views.",
+     map:"Borgarnes Iceland" },
+   { time:"1:00 PM", title:"Lunch in Borgarnes — restaurant TBD", type:"Dining", status:"todo",
+     notes:"Pick one: Settlement Centre Restaurant, Englendingavík or Grillhusið (from Panorama's list). Confirm New Year's Day hours before booking.",
+     map:"Borgarnes Iceland restaurants" },
+   { time:"3:00 PM", title:"Afternoon at lodge", type:"Experience",
+     notes:"Hot tub, hammock, read, nap. Enjoy the views of Snæfellsnes peninsula across the water." },
+   { time:"Evening", title:"Aurora watch from hot tub", type:"Experience",
+     notes:"New Year's Night — dark skies, private hot tub. Check Vedur app for KP index.",
+     site:{label:"vedur.is", url:"https://www.vedur.is"} },
+ ]},
+ { id:"day-5", num:5, date:"Sun · Jan 2", theme:"Langjökull Ice Cave Tour", stops:[
+   { time:"8:00 AM", title:"Depart lodge — drive to Húsafell", type:"Logistics",
+     notes:"~1 hr drive from lodge to Húsafell/Langjökull meeting point. Leave early — limited daylight." },
+   { time:"10:00 AM", title:"Langjökull Ice Cave Tour", type:"Activity", status:"booked",
+     notes:"Man-made ice tunnel inside Langjökull glacier, from Húsafell. 3–4 hr tour, arrive 15 min early. Paid in full for 2 adults.",
+     conf:"SAMPLE-08", site:{label:"intotheglacier.is", url:"https://intotheglacier.is"},
+     map:"Husafell Activity Centre Iceland" },
+   { time:"1:00 PM", title:"Hraunfossar & Barnafoss Waterfalls", type:"Nature",
+     notes:"Two stunning waterfalls side by side. Hraunfossar seeps through ancient lava — intense blue in winter. Easy short walk.",
+     map:"Hraunfossar Waterfall Iceland" },
+   { time:"2:30 PM", title:"Deildartunguhver Hot Spring", type:"Nature",
+     notes:"Europe's most powerful hot spring — water at nearly 100°C. Dramatic steam in cold January air.",
+     map:"Deildartunguhver Hot Spring Iceland" },
+   { time:"4:00 PM", title:"Return to lodge", type:"Logistics",
+     notes:"~1 hr drive back to the glass cabin. Last night at Panorama." },
+   { time:"Evening", title:"Final night at Panorama Glass Lodge", type:"Experience",
+     notes:"Last aurora watch. Hot tub under the stars. Enjoy every moment — checkout tomorrow." },
+ ]},
+ { id:"day-6", num:6, date:"Mon · Jan 3", theme:"Checkout · Private Golden Circle Tour", stops:[
+   { time:"9:00 AM", title:"Checkout — Panorama Glass Lodge West", type:"Logistics",
+     notes:"Checkout by 10am. Load car, drive toward Reykjavik (~55 min)." },
+   { time:"10:30 AM", title:"Private Golden Circle Tour — pickup", type:"Tour", status:"booked",
+     notes:"Private guided tour for 2, charged two days before the tour. Counterclockwise route to avoid crowds, flexible relaxed pace.",
+     conf:"SAMPLE-09", site:{label:"viator.com", url:"https://www.viator.com"} },
+   { time:"11:00 AM", title:"Þingvellir National Park", type:"Nature",
+     notes:"Private guided walk of the tectonic rift. Expert context on Icelandic history and geology.",
+     map:"Thingvellir National Park Iceland" },
+   { time:"1:00 PM", title:"Geysir Hot Spring Area", type:"Nature",
+     notes:"Strokkur eruptions with your private guide. No crowds on a private tour.",
+     map:"Geysir Hot Spring Area Iceland" },
+   { time:"2:30 PM", title:"Gullfoss Waterfall", type:"Nature",
+     notes:"The Golden Waterfall. Your guide takes you to the best winter viewpoints.",
+     map:"Gullfoss Waterfall Iceland" },
+   { time:"3:30 PM", title:"Kerið Volcanic Crater", type:"Nature",
+     notes:"Red crater lake. Guide explains the volcanic history. Small entry fee.",
+     map:"Kerid Crater Iceland" },
+   { time:"5:00 PM", title:"Drop off — Reykjavik", type:"Logistics",
+     notes:"Tour ends in Reykjavik. Check in to Alda Hotel for the final night." },
+   { time:"5:30 PM", title:"Check in — Alda Hotel", type:"Lodging", status:"booked",
+     notes:"King Deluxe w/ Balcony — same room type as Dec 30. Refundable daily rate.",
+     conf:"SAMPLE-10", site:{label:"icelandhotelcollectionbyberjaya.com", url:"https://www.icelandhotelcollectionbyberjaya.com"},
+     map:"Alda Hotel Reykjavik, Laugavegur 66" },
+   { time:"5:30 PM", title:"Park the car — Stjörnuport garage", type:"Logistics",
+     notes:"Stjörnuport garage, Laugavegur 94 — about 200 m east of Alda. Open 7 AM–12 AM daily. 190 ISK first hour, 130 ISK each hour after. Car can stay overnight; hourly charges continue overnight.",
+     map:"Stjörnuport bílastæðahús, Laugavegur 94, Reykjavik" },
+   { time:"7:30 PM", title:"Farewell dinner — Matarkjallarinn (Food Cellar)", type:"Dining", status:"booked",
+     notes:"Table for 2, 7:30–9:30 PM. Aðalstræti 2. Show the confirmation email at reception and be on time.",
+     conf:"SAMPLE-11", site:{label:"dineout.is", url:"https://dineout.is"},
+     map:"Matarkjallarinn Food Cellar Aðalstræti 2 Reykjavik" },
+ ]},
+ { id:"day-7", num:7, date:"Tue · Jan 4", theme:"Departure Day", stops:[
+   { time:"9:00 AM", title:"Checkout — Alda Hotel", type:"Logistics",
+     notes:"Checkout by 11am. Load car for the airport." },
+   { time:"10:00 AM", title:"Last morning in Reykjavik", type:"Sightseeing",
+     notes:"Quick coffee on Laugavegur. Pick up any last souvenirs. Vínbúðin (liquor store) for Icelandic spirits to take home.",
+     map:"Vinbudin Austurstraeti Reykjavik" },
+   { time:"12:00 PM", title:"Drive to Keflavík Airport", type:"Logistics",
+     notes:"~45 min from Reykjavik to KEF. Allow extra time for car return." },
+   { time:"12:30 PM", title:"Return Ford Kuga — Saga Car Rental", type:"Logistics",
+     notes:"Return at KEF. Allow 30 min for car drop-off + shuttle to terminal.",
+     map:"Saga Car Rental Keflavik Airport" },
+   { time:"1:30 PM", title:"Check in + Security at KEF", type:"Logistics",
+     notes:"Icelandair recommends arriving 2.5 hrs before departure. Saga Lounge access if flying Premium." },
+   { time:"4:30 PM", title:"KEF → ORD — Icelandair FI853", type:"Flight", status:"booked",
+     notes:"Departs 4:30pm, arrives 5:20pm (Terminal 5). Saga Premium, meal included.",
+     conf:"SAMPLE-02", site:{label:"icelandair.com", url:"https://www.icelandair.com"},
+     map:"Keflavik International Airport" },
+   { time:"7:01 PM", title:"ORD → DFW — AA3327", type:"Flight", status:"booked",
+     notes:"Departs 7:01pm, arrives 9:50pm. Nonstop, 2h 49m. ~1h 40m connection at ORD.",
+     conf:"SAMPLE-12", site:{label:"aa.com", url:"https://www.aa.com"},
+     map:"Chicago O'Hare International Airport" },
+ ]},
+];
+
+const BOOKINGS = [
+ { cat:"Flights", name:"DFW → ORD — AA2710 (2 travelers)", dates:"Dec 29", status:"booked", conf:"SAMPLE-01", note:"Economy · aa.com" },
+ { cat:"Flights", name:"ORD → KEF — Icelandair FI852 (2 travelers)", dates:"Dec 29", status:"booked", conf:"SAMPLE-02", note:"Saga Premium, meal incl. · Terminal 5 (ORD) · 2×32kg bags incl. · icelandair.com" },
+ { cat:"Flights", name:"KEF → ORD — Icelandair FI853 (2 travelers)", dates:"Jan 4", status:"booked", conf:"SAMPLE-02", note:"Saga Premium, meal incl. · Terminal 5 (ORD) · 2×32kg bags incl. · icelandair.com" },
+ { cat:"Flights", name:"ORD → DFW — AA3327 (2 travelers)", dates:"Jan 4", status:"booked", conf:"SAMPLE-12", note:"Nonstop · aa.com" },
+ { cat:"Transport", name:"Ford Kuga AWD — Saga Car Rental", dates:"Dec 30 – Jan 4", status:"booked", conf:"SAMPLE-03", note:"5 days · AWD · Premium Protection · paid in full · sagacarrental.is" },
+ { cat:"Lodging", name:"Alda Hotel — King Deluxe w/ Balcony", dates:"Dec 30", status:"booked", conf:"SAMPLE-05", note:"Refundable daily rate · pay on arrival · Parking: Stjörnuport garage, Laugavegur 94 (200 m east) · open 7 AM–12 AM · 190 ISK first hour, 130 ISK/hr after, incl. overnight" },
+ { cat:"Lodging", name:"Panorama Glass Lodge — Glass cabin", dates:"Dec 31 – Jan 3", status:"paid", conf:"SAMPLE-07", note:"3 nights · 2 adults · paid in full" },
+ { cat:"Lodging", name:"Alda Hotel — King Deluxe w/ Balcony", dates:"Jan 3", status:"booked", conf:"SAMPLE-10", note:"Refundable daily rate · pay on arrival · Parking: Stjörnuport garage, Laugavegur 94 (200 m east) · open 7 AM–12 AM · 190 ISK first hour, 130 ISK/hr after, incl. overnight" },
+ { cat:"Experience", name:"Blue Lagoon — Premium Admission (2 people)", dates:"Dec 30, 8:00 AM", status:"booked", conf:"SAMPLE-04", note:"Premium admission · 2 guests · free cancellation up to 24 hrs before · manage at my.bluelagoon.com" },
+ { cat:"Experience", name:"ÓX Restaurant — Tasting Menu (2 people)", dates:"Dec 30 eve", status:"paid", conf:"SAMPLE-06", note:"Prepaid in full" },
+ { cat:"Spa", name:"Sky Lagoon — Skjól Ritual (2 people)", dates:"Dec 31", status:"todo", conf:null, note:"skylagoon.com · book ahead" },
+ { cat:"Activity", name:"Langjökull Ice Cave Tour (2 people)", dates:"Jan 2", status:"booked", conf:"SAMPLE-08", note:"Paid in full · intotheglacier.is" },
+ { cat:"Tour", name:"Private Golden Circle Tour", dates:"Jan 3", status:"booked", conf:"SAMPLE-09", note:"Charged two days before the tour · viator.com" },
+ { cat:"Dining", name:"Borgarnes lunch — restaurant TBD (Jan 1)", dates:"Jan 1", status:"todo", conf:null, note:"Options: Settlement Centre Restaurant · Englendingavík · Grillhusið · confirm Jan 1 hours" },
+ { cat:"Dining", name:"Matarkjallarinn (Food Cellar) — Farewell Dinner (2)", dates:"Jan 3, 7:30 PM", status:"booked", conf:"SAMPLE-11", note:"Aðalstræti 2 · 7:30–9:30 PM · show email at reception · cancel via Dineout link" },
+];
+
+const PACKING = [
+ { group:"Clothing", items:[
+   ["Thermal base layers (2–3 sets)","Merino wool preferred — dries fast, stays warm"],
+   ["Waterproof shell jacket","Windproof is essential, especially Snæfellsnes"],
+   ["Waterproof trousers","For outdoor stops, waterfalls, lava fields"],
+   ["Fleece or down mid-layer","Layering is key in variable Iceland weather"],
+   ["Warm hat + gloves","Wool or fleece — bring an extra pair"],
+   ["Neck gaiter or balaclava","Wind chill is brutal in January"],
+   ["Wool socks (4 pairs)","Change frequently — keep feet dry"],
+   ["Waterproof hiking boots","Ankle support, rated to -10°C minimum"],
+   ["Microspike crampons (clip-on)","Essential for icy paths — buy before you go"],
+   ["Sleeping mask","Glass lodge ceiling — moon can be very bright"],
+   ["Smart casual outfit for ÓX dinner","ÓX is relaxed but it is a Michelin restaurant"],
+   ["Sunglasses (both of you)","For the 'avoid light' windows in the jet lag plan"],
+ ]},
+ { group:"Tech & Apps", items:[
+   ["Vedur app — Icelandic Met Office","Aurora forecast + weather — check nightly"],
+   ["Road.is app","Real-time road conditions — check every morning"],
+   ["Maps.me or offline Google Maps","Download Iceland offline maps before you go"],
+   ["Power bank (large capacity)","Cold weather drains batteries very fast"],
+   ["EU Type F power adapter","Iceland uses European plugs"],
+   ["Camera + extra batteries","Keep spare battery warm in inner pocket"],
+   ["Headlamp or flashlight","Useful at the lodge for night aurora walks"],
+   ["Timeshifter app","Jet lag plan starts Mon, Dec 27 at 7am — exact times live here"],
+ ]},
+ { group:"Health & Docs", items:[
+   ["Travel insurance documents","Essential — covers volcanic disruption & medical"],
+   ["Passports (valid 6+ months)","Check expiry before you travel"],
+   ["Prescription medications","Pharmacies limited outside Reykjavik"],
+   ["Hand warmers (disposable, 10+ pairs)","Cold at waterfalls and outdoor stops"],
+   ["Sunscreen + SPF lip balm","Snow reflection is intense even in winter"],
+   ["Motion sickness tablets","Mountain roads can be winding"],
+ ]},
+ { group:"Key reminders", items:[
+   ["Book Sky Lagoon","Dec 31 · skylagoon.com"],
+   ["Pick Jan 1 lunch spot in Borgarnes","Settlement Centre, Englendingavík or Grillhusið — confirm holiday hours"],
+   ["Check road.is every morning","Road closures can happen overnight in winter"],
+   ["Fuel up whenever you can","Gas stations sparse outside Reykjavik"],
+   ["Buy champagne before leaving Reykjavik","Vínbúðin (state liquor store), Dec 31 morning"],
+   ["Only 4–5 hrs daylight in late December","Start all drives by 9am to maximize light"],
+   ["Aurora best 10pm–2am","Check KP index AND cloud cover together"],
+   ["Car drop-off Jan 4 — allow 30 min","Blue Car shuttle from lot to KEF terminal"],
+ ]},
+];
+
+/* ---------------- jet lag plan (Timeshifter) ----------------
+   Row: [time, kind, text, subtext]. kinds: bright, some, avoid, cafok, cafno, sleep, nap, flight, info */
+const JETLAG = [
+ { key:"dec27", leg:"going", date:"Mon · Dec 27", tz:"Dallas time", tag:"Plan starts 7am", rows:[
+   ["7am – 10am","bright"],["7am – 12pm","cafok"],["10am – 4pm","some"],["12pm – 9pm","cafno"],
+   ["8pm – 9pm","avoid"],["9pm","sleep","Go to sleep"] ]},
+ { key:"dec28", leg:"going", date:"Tue · Dec 28", tz:"Dallas time", rows:[
+   ["Until 6am","sleep","Sleep (since 9pm Monday)"],["6am – 9am","bright"],["6am – 11am","cafok"],["9am – 3pm","some"],
+   ["11am – 8pm","cafno"],["7pm – 8pm","avoid"],["8pm","sleep","Go to sleep"] ]},
+ { key:"dec29", leg:"going", date:"Wed · Dec 29", tz:"Dallas time", tag:"Travel day", rows:[
+   ["Until 5am","sleep","Sleep (since 8pm Tuesday)"],["5am – 8am","bright"],["5am – 10am","cafok"],["8am – 12pm","some"],
+   ["10am – 7pm","cafno"],
+   ["~12pm","flight","First flight departs","AA2710 is scheduled 11:41 AM"],
+   ["12pm – 1pm","nap","Nap"],["1pm – 3pm","some"],
+   ["~3pm","flight","First flight lands","Scheduled 2:09 PM at ORD"],
+   ["~7pm","flight","Flight to Iceland departs","FI852 is scheduled 6:30 PM"],
+   ["7pm – 12am","sleep","Sleep on the plane"] ]},
+ { key:"dec30", leg:"going", date:"Thu · Dec 30", tz:"Dallas time, then Reykjavik time", rows:[
+   ["12am Dallas = 6am Rvk","info","Wake up on the plane","Start bright light; caffeine OK"],
+   ["1am Dallas = 7am Rvk","flight","Land in Reykjavik","Switch your clock to Reykjavik time · FI852 is scheduled 6:45 AM"],
+   ["6am – 10am","bright"],["6am – 1pm","cafok"],["10am – 5pm","some"],["1pm – 10pm","cafno"],
+   ["9pm – 10pm","avoid"],["10pm","sleep","Go to sleep"] ],
+   note:"Conflict: ÓX dinner starts 6:15 PM and runs about 4 hours, so you won't be in bed by 10 PM. Keep the no-caffeine rule (skip coffee with dessert), dim your phone and go to sleep as soon as you're back at the hotel." },
+ { key:"dec31", leg:"going", date:"Fri · Dec 31", tz:"Reykjavik time", tag:"Done", rows:[
+   ["Until 7am","sleep","Sleep (since 10pm Thursday)"],
+   ["—","info","Plan complete","You should be adjusted to Reykjavik time"] ]},
+ { key:"jan2", leg:"return", date:"Sun · Jan 2", tz:"Reykjavik time", tag:"Plan starts 7am", rows:[
+   ["7am – 11am","avoid","Avoid light","Sunglasses on the drive to Húsafell"],["7am – 2pm","cafok"],["2pm – 11pm","cafno"],
+   ["6pm – 10pm","some"],["10pm – 11pm","avoid"],["11pm","sleep","Go to sleep"] ]},
+ { key:"jan3", leg:"return", date:"Mon · Jan 3", tz:"Reykjavik time", rows:[
+   ["Until 8am","sleep","Sleep (since 11pm Sunday)"],["8am – 12pm","avoid","Avoid light","Sunglasses for the Golden Circle pickup"],
+   ["8am – 3pm","cafok"],["3pm – 12am","cafno"],["7pm – 11pm","some"],["11pm – 12am","avoid"],["12am","sleep","Go to sleep"] ]},
+ { key:"jan4", leg:"return", date:"Tue · Jan 4", tz:"Reykjavik time, then Chicago time", tag:"Travel day", rows:[
+   ["12am – 9am","sleep","Sleep"],["9am – 1pm","avoid"],["9am – 5pm","cafok"],
+   ["~5pm","flight","Flight leaves Iceland","FI853 is scheduled 4:30 PM"],
+   ["5pm – 7pm","sleep","Sleep on the plane"],["7pm – 9pm","cafok"],["After 9pm","cafno"],["8pm – 12am","nap","Nap"],
+   ["12am Rvk = 6pm Chicago","flight","Land in Chicago","Switch your clock to Chicago time · FI853 is scheduled 5:20 PM"],
+   ["6pm – 10pm","some","See some light","Chicago time"],
+   ["~7pm – 10pm","flight","Connecting flight","AA3327 is scheduled 7:01 – 9:50 PM"],
+   ["10pm – 12am","bright","See bright light","Chicago/Dallas time"],["Through 12am","cafno"] ]},
+ { key:"jan5", leg:"return", date:"Wed · Jan 5", tz:"Dallas time", rows:[
+   ["12am – 9am","sleep","Sleep"],["9am – 1pm","cafok"],["1pm – 10pm","cafno"],["5pm – 9pm","some"],
+   ["9pm – 10pm","avoid"],["10pm","sleep","Go to sleep"] ]},
+ { key:"jan6", leg:"return", date:"Thu · Jan 6", tz:"Dallas time", tag:"Done", rows:[
+   ["Until 8am","sleep","Sleep (since 10pm Wednesday)"],
+   ["—","info","Plan complete","You should be adjusted to Dallas time"] ]},
+];
+const JL_LABEL = { bright:"See bright light", some:"See some light", avoid:"Avoid light", cafok:"Caffeine OK",
+  cafno:"No caffeine", sleep:"Sleep", nap:"Nap", flight:"Flight", info:"Note" };
+const JL_CHIP  = { bright:"Bright light", some:"Some light", avoid:"Avoid light", cafok:"Caffeine OK",
+  cafno:"Caffeine", sleep:"Sleep", nap:"Nap", flight:"Flight", info:"Note" };
+/* which trip day shows which plan day(s) */
+const JL_BY_DAY = { "day-1":["dec29"], "day-2":["dec30"], "day-3":["dec31"], "day-5":["jan2"], "day-6":["jan3"], "day-7":["jan4"] };
+
+/* ---------------- helpers ---------------- */
+function mapUrl(q){ return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q); }
+function esc(s){ return (s==null?"":String(s)).replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+const pinSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-7.1 7-12.5A7 7 0 0 0 5 9.5C5 14.9 12 22 12 22z"/><circle cx="12" cy="9.5" r="2.3"/></svg>';
+const linkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M10 14 20 4M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
+const chevronSvg = '<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M6 9l6 6 6-6"/></svg>';
+const calendarSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+const planeSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M22 2 11 13M22 2 15 22l-4-9-9-4 20-7z"/></svg>';
+const bedSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 19v-6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v6M2 19v2M22 19v2M2 15h20"/><rect x="4" y="7" width="6" height="4" rx="1"/></svg>';
+const lockSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const suitcaseSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></svg>';
+
+function statusBadge(status){
+  if(status==="booked") return '<span class="badge status-booked"><span class="dot"></span>Booked</span>';
+  if(status==="paid") return '<span class="badge status-paid"><span class="dot"></span>Paid in full</span>';
+  if(status==="todo") return '<span class="badge status-todo"><span class="dot"></span>To book</span>';
+  return "";
+}
+
+function qrBlock(qr){
+  if(!qr) return "";
+  return '<div class="qrbox"><a href="'+qr+'" target="_blank" rel="noopener"><img src="'+qr+'" alt="Ticket QR code" width="128" height="128" loading="lazy"></a><div class="qrhint">Tap to enlarge for scanning</div></div>';
+}
+
+function renderStop(s){
+  const hasDetails = !!(s.conf || s.map || s.site || s.qr);
+  let out = '<details class="stop">';
+  out += '<summary>';
+  out += '<div class="time">'+esc(s.time)+'</div>';
+  out += '<div class="body">';
+  out += '<div class="row1"><span class="title">'+esc(s.title)+'</span>';
+  out += '<span style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">';
+  out += '<span class="badge type">'+esc(s.type)+'</span>';
+  out += statusBadge(s.status);
+  out += '</span></div>';
+  if(s.notes) out += '<div class="notes">'+esc(s.notes)+'</div>';
+  out += '</div>';
+  if(hasDetails) out += chevronSvg;
+  out += '</summary>';
+  if(hasDetails){
+    out += '<div class="details-content">';
+    out += '<div class="hint">Confirmation &amp; links</div>';
+    if(s.conf) out += '<div class="conf">Confirmation: <b class="mono copyconf" data-conf="'+esc(s.conf)+'" title="Tap to copy" style="cursor:pointer">'+esc(s.conf)+'</b></div>';
+    let links = [];
+    if(s.map) links.push('<a href="'+mapUrl(s.map)+'" target="_blank" rel="noopener">'+pinSvg+'Map</a>');
+    if(s.site) links.push('<a href="'+s.site.url+'" target="_blank" rel="noopener">'+linkSvg+esc(s.site.label)+'</a>');
+    if(links.length) out += '<div class="linkrow">'+links.join("")+'</div>';
+    out += qrBlock(s.qr);
+    out += '</div>';
+  }
+  out += '</details>';
+  return out;
+}
+
+function jlRows(day){
+  return day.rows.map(r=>{
+    const kind=r[1], text=r[2]||JL_LABEL[kind], sub=r[3];
+    return '<div class="jlrow"><span class="t">'+esc(r[0])+'</span>'+
+      '<span class="jlk '+kind+'"><span class="dot"></span>'+esc(JL_CHIP[kind])+'</span>'+
+      '<span class="txt">'+esc(text)+(sub?'<small>'+esc(sub)+'</small>':'')+'</span></div>';
+  }).join("") + (day.note ? '<div class="jlnote">'+esc(day.note)+'</div>' : '');
+}
+function jlCard(day, open){
+  return '<details class="jl"'+(open?' open':'')+'><summary><div>'+
+    '<div class="jlhead">'+(open?esc(day.date):'Jet lag plan')+(day.tag?' · '+esc(day.tag):'')+'</div>'+
+    '<div class="jlsub">'+esc(day.tz)+(open?'':' · light, caffeine &amp; sleep windows')+'</div></div>'+chevronSvg+'</summary>'+
+    '<div class="jlbody">'+jlRows(day)+(open?'':'<a class="jllink" href="#jetlag">Full jet lag plan →</a>')+'</div></details>';
+}
+function renderJetlag(){
+  let out = '<div class="view" id="view-jetlag">';
+  out += '<div class="daytitle"><span class="eyebrow">Timeshifter</span><h2>Jet lag plan</h2></div>';
+  out += '<div class="jlintro">Reykjavik is 6 hours ahead of Dallas/Chicago. Times are local to where you are; each travel day says when to switch.'+
+    '<ul><li>Times were read off the app\'s timeline, so they may be off by 15–30 min. Check Timeshifter for exact times.</li>'+
+    '<li>In late December the sun rises around 11 AM in Reykjavik, so for morning "bright light" use the brightest indoor light you can find.</li>'+
+    '<li>Flight times in the app are approximate; your booked times are shown underneath.</li></ul></div>';
+  out += '<div class="jllegend">'+["bright","some","avoid","cafok","cafno","sleep","nap"].map(k=>
+    '<span class="jlk '+k+'"><span class="dot"></span>'+esc(JL_LABEL[k])+'</span>').join("")+'</div>';
+  out += '<div class="jlsec">Going · Dallas → Iceland</div>';
+  JETLAG.filter(d=>d.leg==="going").forEach(d=> out += jlCard(d,true));
+  out += '<div class="jlsec">Return · Iceland → Dallas</div>';
+  JETLAG.filter(d=>d.leg==="return").forEach(d=> out += jlCard(d,true));
+  out += '</div>';
+  return out;
+}
+
+function renderDay(d){
+  let out = '<div class="view" id="view-'+d.id+'">';
+  out += '<div class="daytitle"><span class="eyebrow">Day '+d.num+' · '+esc(d.date)+'</span><h2>'+esc(d.theme)+'</h2></div>';
+  (JL_BY_DAY[d.id]||[]).forEach(k=>{ const jd=JETLAG.find(j=>j.key===k); if(jd) out += jlCard(jd,false); });
+  d.stops.forEach(s=> out += renderStop(s));
+  out += '</div>';
+  return out;
+}
+
+function renderBookings(){
+  let out = '<div class="view" id="view-bookings">';
+  out += '<div class="daytitle"><span class="eyebrow">Every reservation</span><h2>Bookings &amp; confirmations</h2></div>';
+  out += '<div class="ledger">';
+  BOOKINGS.forEach(b=>{
+    const hasDetails = !!(b.conf || b.note || b.qr);
+    out += '<details class="lcard"><summary>';
+    out += '<div><div class="cat">'+esc(b.cat)+'</div><div class="name">'+esc(b.name)+'</div>';
+    out += '<div class="meta">'+esc(b.dates)+' &nbsp;·&nbsp; '+statusBadge(b.status)+'</div></div>';
+    out += '<span style="display:flex;align-items:flex-start;gap:8px">';
+    if(hasDetails) out += chevronSvg;
+    out += '</span>';
+    out += '</summary>';
+    if(hasDetails){
+      out += '<div class="details-content">';
+      out += '<div class="hint">Confirmation &amp; notes</div>';
+      if(b.conf) out += '<div class="conf">Confirmation: <b class="mono copyconf" data-conf="'+esc(b.conf)+'" style="cursor:pointer" title="Tap to copy">'+esc(b.conf)+'</b></div>';
+      if(b.note) out += '<div class="meta" style="margin-top:4px">'+esc(b.note)+'</div>';
+      out += qrBlock(b.qr);
+      out += '</div>';
+    }
+    out += '</details>';
+  });
+  out += '</div>';
+  out += '</div>';
+  return out;
+}
+
+function renderFiltered(routeId, eyebrow, title, matchFn, emptyMsg){
+  let out = '<div class="view" id="view-'+routeId+'">';
+  out += '<div class="daytitle"><span class="eyebrow">'+esc(eyebrow)+'</span><h2>'+esc(title)+'</h2></div>';
+  const items = BOOKINGS.filter(matchFn);
+  if(!items.length){
+    out += '<div class="lcard" style="padding:14px"><div class="meta">'+esc(emptyMsg)+'</div></div>';
+    out += '</div>';
+    return out;
+  }
+  out += '<div class="ledger">';
+  items.forEach(b=>{
+    const hasDetails = !!(b.conf || b.note || b.qr);
+    out += '<details class="lcard"><summary>';
+    out += '<div><div class="cat">'+esc(b.cat)+'</div><div class="name">'+esc(b.name)+'</div>';
+    out += '<div class="meta">'+esc(b.dates)+' &nbsp;·&nbsp; '+statusBadge(b.status)+'</div></div>';
+    out += '<span style="display:flex;align-items:flex-start;gap:8px">';
+    if(hasDetails) out += chevronSvg;
+    out += '</span>';
+    out += '</summary>';
+    if(hasDetails){
+      out += '<div class="details-content">';
+      out += '<div class="hint">Confirmation &amp; notes</div>';
+      if(b.conf) out += '<div class="conf">Confirmation: <b class="mono copyconf" data-conf="'+esc(b.conf)+'" style="cursor:pointer" title="Tap to copy">'+esc(b.conf)+'</b></div>';
+      if(b.note) out += '<div class="meta" style="margin-top:4px">'+esc(b.note)+'</div>';
+      out += qrBlock(b.qr);
+      out += '</div>';
+    }
+    out += '</details>';
+  });
+  out += '</div></div>';
+  return out;
+}
+
+function renderPacking(){
+  let out = '<div class="view" id="view-packing">';
+  out += '<div class="daytitle"><span class="eyebrow">Before you fly</span><h2>Packing &amp; reminders</h2></div>';
+  PACKING.forEach((g,gi)=>{
+    out += '<div class="pgroup"><h3>'+esc(g.group)+'</h3>';
+    g.items.forEach((it,ii)=>{
+      const id = "pk-"+gi+"-"+ii;
+      out += '<div class="pitem" data-id="'+id+'">';
+      out += '<input type="checkbox" id="'+id+'">';
+      out += '<div><label for="'+id+'">'+esc(it[0])+'</label><div class="sub">'+esc(it[1])+'</div></div>';
+      out += '</div>';
+    });
+    out += '</div>';
+  });
+  out += '</div>';
+  return out;
+}
+
+/* ---------------- build ---------------- */
+let viewsHtml = "";
+DAYS.forEach(d=> viewsHtml += renderDay(d));
+viewsHtml += renderBookings();
+viewsHtml += renderFiltered("todo", "Still open", "Things to book",
+  b=>b.status==="todo", "Everything's booked — nothing left to do.");
+viewsHtml += renderFiltered("confirmed", "Locked in", "Confirmed bookings",
+  b=>b.status==="booked"||b.status==="paid", "Nothing confirmed yet.");
+viewsHtml += renderFiltered("flights", "In the air", "Flights",
+  b=>b.cat==="Flights", "No flights logged yet.");
+viewsHtml += renderFiltered("lodgings", "Where you're staying", "Lodgings",
+  b=>b.cat==="Lodging", "No lodging logged yet.");
+viewsHtml += renderPacking();
+viewsHtml += renderJetlag();
+document.getElementById("views").innerHTML = viewsHtml;
+
+let tabsHtml = "";
+DAYS.forEach(d=>{
+  tabsHtml += '<a href="#'+d.id+'" data-route="'+d.id+'"><b>'+esc(d.date.split("· ")[1]||d.date)+'</b></a>';
+});
+tabsHtml += '<a class="sep" href="#jetlag" data-route="jetlag"><b>Jet lag</b></a>';
+document.getElementById("tabRail").innerHTML = tabsHtml;
+
+const BOTTOM_NAV = [
+  { group:"agenda",   route: DAYS[0].id, label:"Agenda",   icon: calendarSvg },
+  { group:"flights",  route:"flights",   label:"Flights",  icon: planeSvg },
+  { group:"lodgings", route:"lodgings",  label:"Lodgings", icon: bedSvg },
+  { group:"bookings", route:"bookings",  label:"Bookings", icon: lockSvg },
+  { group:"packing",  route:"packing",   label:"Packing",  icon: suitcaseSvg }
+];
+document.getElementById("bottomNav").innerHTML =
+  '<div class="inner">' +
+  BOTTOM_NAV.map(n=>
+    '<a href="#'+n.route+'" data-group="'+n.group+'">'+n.icon+'<span>'+esc(n.label)+'</span></a>'
+  ).join("") +
+  '</div>';
+
+const bookedCount = BOOKINGS.filter(b=>b.status==="booked"||b.status==="paid").length;
+const todoCount = BOOKINGS.filter(b=>b.status==="todo").length;
+document.getElementById("statRow").innerHTML =
+  '<a class="stat" href="#confirmed" data-route="confirmed">Confirmed <b>'+bookedCount+'</b></a>'+
+  '<a class="stat" href="#todo" data-route="todo">To book <b>'+todoCount+'</b></a>';
+
+/* ---------------- routing ---------------- */
+const validRoutes = DAYS.map(d=>d.id).concat(["bookings","packing","todo","confirmed","flights","lodgings","jetlag"]);
+function routeGroup(route){
+  if(DAYS.some(d=>d.id===route) || route==="jetlag") return "agenda";
+  if(route==="bookings"||route==="todo"||route==="confirmed") return "bookings";
+  if(route==="flights") return "flights";
+  if(route==="lodgings") return "lodgings";
+  if(route==="packing") return "packing";
+  return "agenda";
+}
+function go(route){
+  if(!validRoutes.includes(route)) route = DAYS[0].id;
+  document.querySelectorAll(".view").forEach(v=> v.classList.remove("active"));
+  const el = document.getElementById("view-"+route);
+  if(el) el.classList.add("active");
+  document.querySelectorAll("nav.tabs a").forEach(a=>{
+    a.classList.toggle("active", a.getAttribute("data-route")===route);
+  });
+  document.querySelectorAll("a.stat").forEach(a=>{
+    a.classList.toggle("active", a.getAttribute("data-route")===route);
+  });
+  const group = routeGroup(route);
+  document.querySelectorAll("nav.bottomnav a").forEach(a=>{
+    a.classList.toggle("active", a.getAttribute("data-group")===group);
+  });
+  const activeTab = document.querySelector('nav.tabs a[data-route="'+route+'"]');
+  if(activeTab) activeTab.scrollIntoView({inline:"center", block:"nearest"});
+  window.scrollTo({top:0});
+}
+window.addEventListener("hashchange", ()=> go(location.hash.slice(1)));
+go(location.hash ? location.hash.slice(1) : DAYS[0].id);
+
+/* ---------------- copy confirmations ---------------- */
+document.addEventListener("click", function(e){
+  const t = e.target.closest(".copyconf");
+  if(!t) return;
+  const val = t.getAttribute("data-conf");
+  const prev = t.textContent;
+  function flash(){ t.textContent = "Copied"; setTimeout(()=> t.textContent = prev, 1100); }
+  try{
+    navigator.clipboard.writeText(val).then(flash).catch(()=>{
+      const r = document.createRange(); r.selectNodeContents(t);
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    });
+  }catch(err){
+    const r = document.createRange(); r.selectNodeContents(t);
+    const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  }
+});
+
+/* ---------------- packing persistence (per-viewer only) ---------------- */
+try{
+  const saved = JSON.parse(localStorage.getItem("sample-trip-packing")||"{}");
+  document.querySelectorAll('.pitem input[type=checkbox]').forEach(cb=>{
+    const id = cb.closest(".pitem").getAttribute("data-id");
+    if(saved[id]){ cb.checked = true; cb.closest(".pitem").classList.add("checked"); }
+  });
+}catch(e){}
+document.addEventListener("change", function(e){
+  if(e.target.matches('.pitem input[type=checkbox]')){
+    const item = e.target.closest(".pitem");
+    item.classList.toggle("checked", e.target.checked);
+    try{
+      const saved = JSON.parse(localStorage.getItem("sample-trip-packing")||"{}");
+      saved[item.getAttribute("data-id")] = e.target.checked;
+      localStorage.setItem("sample-trip-packing", JSON.stringify(saved));
+    }catch(err){}
+  }
+});
+
+})();
+</script>
+</body>
+</html>

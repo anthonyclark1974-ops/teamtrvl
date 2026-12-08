@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Horizon Summit 2027 · Sample TeamTrvl App</title>
+<meta name="description" content="A sample TeamTrvl conference app: agenda, attendees, notes, hotel map and wifi for a made-up three-day conference.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4f1ea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Summit 2027">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   EDIT HERE ONLY: settings are in the CONFIG block in the <script> below.
+   ============================================================ */
+:root{
+  --paper:#f4f1ea; --card:#ffffff; --ink:#161616; --muted:#6b6760; --line:#e2ddd2;
+  --red:#E4572E; --navy:#1F3A5F; --teal:#2BB3B1; --orange:#E89B2D; --pink:#C8406A; --purple:#5B4B8A;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Montserrat,system-ui,sans-serif;font-size:15px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+.stripe{display:flex;height:6px}.stripe i{flex:1}
+.stripe i:nth-child(1){background:var(--red)}.stripe i:nth-child(2){background:var(--navy)}.stripe i:nth-child(3){background:var(--teal)}
+.stripe i:nth-child(4){background:var(--orange)}.stripe i:nth-child(5){background:var(--pink)}.stripe i:nth-child(6){background:var(--purple)}
+
+/* header */
+header{padding:calc(14px + var(--safe-t)) 16px 0;max-width:640px;margin:0 auto}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand img{height:44px;width:auto}
+.tag{background:var(--ink);color:#fff;font-size:11px;font-weight:600;line-height:1.25;padding:6px 10px 6px 14px;text-align:right;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%)}
+header .stripe{margin:14px -16px 0}
+
+main{max-width:640px;margin:0 auto;padding:16px 16px calc(96px + var(--safe-b))}
+.view{display:none}.view.on{display:block}
+h2{font-family:"Playfair Display",Georgia,serif;font-size:26px;margin:4px 0 12px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:13px;margin:-8px 0 14px}
+
+/* now / next */
+.now{background:var(--ink);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:16px;display:none}
+.now.on{display:block}
+.now small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:700}
+.now b{display:block;font-size:16px;margin-top:2px}
+.now span{font-size:13px;opacity:.8}
+.now + .now{margin-top:-8px}
+
+/* day tabs */
+.days{display:flex;gap:8px;margin-bottom:14px;position:sticky;top:0;background:var(--paper);padding:8px 0;z-index:5}
+.days button{flex:1;border:1.5px solid var(--ink);background:transparent;border-radius:10px;padding:8px 4px;font-weight:600;font-size:13px;line-height:1.2}
+.days button small{display:block;font-weight:500;font-size:11px;opacity:.7}
+.days button.on{background:var(--ink);color:#fff}
+
+/* agenda rows */
+.slot{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;width:100%;text-align:left;position:relative;overflow:hidden}
+.slot::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,var(--line))}
+.slot .t{flex:0 0 70px;font-size:12px;font-weight:600;color:var(--muted);padding-left:4px;line-height:1.3}
+.slot .b{flex:1;min-width:0}
+.slot .ti{font-weight:600;font-size:15px;line-height:1.3}
+.slot .meta{font-size:12.5px;color:var(--muted);margin-top:3px}
+.slot .sp{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;font-weight:500}
+.slot .sp img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1.5px solid var(--ink)}
+.sp-ini{flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:inline-grid;place-items:center;font-weight:700;font-size:12px;border:1.5px solid var(--ink)}
+.sheet .who .sp-ini.big{display:grid;color:#fff;font-size:24px}
+.sp-ini.big{flex:0 0 72px;width:72px;height:72px;border-radius:12px;font-size:24px;border-width:2px;box-shadow:5px 5px 0 #d9d4c9}
+.slot .chev{align-self:center;color:var(--muted);font-size:18px}
+.slot.plain{background:transparent;border-style:dashed}
+.slot.plain .ti{font-weight:500}
+.badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:4px;padding:2px 6px;margin-bottom:4px;color:#fff;background:var(--c,var(--ink))}
+.slot.live{box-shadow:0 0 0 2px var(--teal)}
+.slot.past{opacity:.55}
+.sublist{margin:6px 0 0;padding-left:16px;font-size:13px}
+
+/* attendees */
+.search{width:100%;padding:12px 14px;border:1.5px solid var(--ink);border-radius:10px;font:inherit;background:#fff;margin-bottom:10px}
+.chips{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 11px;font-size:13px;font-weight:500}
+.chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.person{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.av{flex:0 0 40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.person .n{font-weight:600}
+.person .co{font-size:13px;color:var(--muted)}
+.person .em{font-size:12.5px;display:block;margin-top:1px;word-break:break-all}
+.person .ty{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--orange)}
+.letter{font-family:"Playfair Display",serif;font-size:18px;margin:14px 0 6px}
+.empty{text-align:center;color:var(--muted);padding:32px 12px;border:1.5px dashed var(--line);border-radius:12px;background:#fff}
+.count{font-size:12px;color:var(--muted);margin-bottom:8px}
+
+/* hotel */
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.hero{border-radius:14px;overflow:hidden;margin-bottom:12px;position:relative}
+.hero img{display:block;width:100%;height:180px;object-fit:cover}
+.hero .art{height:180px;background:url("hero.svg") center/cover no-repeat}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:24px 14px 12px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65));font-weight:600}
+.hero div small{display:block;font-weight:500;opacity:.9}
+.wifi-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.wifi-row:first-of-type{border-top:0}
+.wifi-row b{font-size:17px;word-break:break-all}
+.wifi-row small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.btn{border:1.5px solid var(--ink);background:var(--ink);color:#fff;border-radius:10px;padding:9px 14px;font-weight:600;font-size:13px;text-decoration:none;display:inline-block;text-align:center}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.map img{width:100%;border-radius:10px;display:block;border:1px solid var(--line)}
+.tbd{color:var(--muted);font-style:italic}
+.links a{display:flex;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line);text-decoration:none;font-weight:500}
+.links a:first-child{border-top:0}
+
+/* bottom nav */
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding-bottom:var(--safe-b);z-index:20}
+nav .in{max-width:640px;margin:0 auto;display:flex}
+nav button{flex:1;border:0;background:none;padding:10px 4px 9px;font-size:11px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--ink)}
+nav button.on svg{stroke:var(--pink)}
+
+/* bottom sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--paper);border-radius:18px 18px 0 0;transform:translateY(100%);transition:transform .25s ease;z-index:41;padding:10px 20px calc(24px + var(--safe-b));max-width:640px;margin:0 auto}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:#cfc9bd;margin:0 auto 14px}
+.sheet .x{position:absolute;right:12px;top:10px;border:0;background:#e7e2d7;border-radius:50%;width:32px;height:32px;font-size:18px;line-height:1}
+.sheet h4{font-family:"Playfair Display",serif;font-size:22px;line-height:1.2;margin:4px 40px 6px 0}
+.sheet .when{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:14px}
+.sheet .desc{font-size:14.5px}
+.sheet .who{display:flex;gap:14px;align-items:center;margin:16px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+.sheet .who img{width:72px;height:72px;border-radius:12px;object-fit:cover;border:2px solid var(--ink);box-shadow:5px 5px 0 #d9d4c9}
+.sheet .who b{display:block;font-size:16px}
+.sheet .who span{font-size:13px;color:var(--muted);display:block}
+.sheet .who .em{font-size:13px;font-weight:600;display:block;margin-top:4px;word-break:break-all}
+.sheet .book{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:12px;font-size:13px}
+.sheet .book img{width:90px;border-radius:6px}
+.spon{display:inline-flex;align-items:center;gap:8px;margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.spon span{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.spon img{height:24px;width:auto;display:block}
+.sponbig{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;margin-bottom:14px}
+.sponbig small{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.sponbig img{max-width:200px;max-height:80px;width:auto;display:block;margin:0 auto 6px}
+.sponbig b{font-size:13px}
+.sponsor-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.sponsor-row:first-of-type{border-top:0}
+.sponsor-row img{width:110px;max-height:56px;object-fit:contain;flex:0 0 110px}
+.sponsor-row b{display:block;font-size:14px}
+.sponsor-row span{font-size:13px;color:var(--muted)}
+.person{cursor:pointer}
+.plogo{display:block;height:26px;max-width:130px;width:auto;object-fit:contain;margin-top:6px}
+.assoc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.assoc-tile{background:#fff;border:1px solid var(--line);border-radius:10px;height:84px;padding:10px;display:flex;align-items:center;justify-content:center}
+.assoc-tile img{max-width:100%;max-height:60px;object-fit:contain}
+.has-note{font-size:12px}
+.notebox{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.notebox label{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.notebox textarea,#generalNote textarea{width:100%;min-height:110px;border:1.5px solid var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;background:#fff;resize:vertical}
+.notebox .saved,#generalNote .saved{font-size:11px;color:var(--muted);margin-top:4px;height:14px}
+.note-item{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.note-item small{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--pink)}
+.note-item b{display:block;font-size:14.5px;margin:2px 0}
+.note-item .ns{font-size:12px;color:var(--muted)}
+.note-item p{margin:6px 0 0;font-size:13.5px;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.notes-h{font-family:"Playfair Display",serif;font-size:18px;margin:18px 0 8px}
+.p-head{display:flex;gap:14px;align-items:center;margin:4px 40px 4px 0}
+.p-head .av{flex:0 0 56px;height:56px;font-size:18px}
+.p-head b{display:block;font-size:19px;font-family:"Playfair Display",serif}
+.p-head span{font-size:13.5px;color:var(--muted)}
+.p-head .badge{color:#fff;font-size:10px}
+
+/* splash / install guide */
+.splash{position:fixed;inset:0;z-index:60;background:var(--paper);overflow:auto;display:none}
+.splash.on{display:block}
+.splash .wrap{max-width:460px;margin:0 auto;padding:calc(28px + var(--safe-t)) 22px calc(64px + var(--safe-b));min-height:100%;display:flex;flex-direction:column}
+.splash .logo{width:100%;max-width:340px;margin:8px auto 4px;display:block}
+.splash .stripe{margin:18px 0 20px;border-radius:3px;overflow:hidden}
+.splash h1{font-family:"Playfair Display",serif;font-size:26px;line-height:1.15;margin:0 0 6px;text-align:center}
+.splash .lead{text-align:center;color:var(--muted);margin:0 0 20px;font-size:14px}
+.steps{list-style:none;margin:0 0 20px;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;font-size:14.5px}
+.steps li::before{content:counter(s);flex:0 0 28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.steps svg{width:20px;height:20px;vertical-align:-4px;stroke:#0a84ff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ostabs{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
+.ostabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-size:13px;font-weight:600}
+.ostabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.splash .go{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.splash .go .btn{padding:14px;font-size:15px}
+.splash .note{font-size:12px;color:var(--muted);text-align:center}
+.pointer{position:fixed;left:50%;bottom:calc(10px + var(--safe-b));transform:translateX(-50%);font-size:28px;animation:bob 1.2s ease-in-out infinite;display:none;z-index:61}
+@keyframes bob{50%{transform:translate(-50%,6px)}}
+.mapview{position:fixed;inset:0;background:#111;z-index:80;display:none}
+.mapview.on{display:block}
+.mapscroll{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(56px + var(--safe-t)) 0 calc(16px + var(--safe-b))}
+.mapscroll img{display:block;width:100%;max-width:900px;margin:0 auto}
+.mapview.zoom .mapscroll img{width:250%;max-width:none}
+.mapview .x,.mapview .zm{position:absolute;top:calc(10px + var(--safe-t));z-index:2;border:0;border-radius:99px;background:#fff;color:#111;font-weight:700}
+.mapview .x{right:12px;width:36px;height:36px;font-size:20px}
+.mapview .zm{left:12px;padding:8px 14px;font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;font-weight:600;opacity:0;transition:.2s;z-index:70;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.samplenote{font-size:12px;color:var(--muted);text-align:center;margin:18px 8px 6px;line-height:1.5}
+.samplenote a{font-weight:600}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img src="logo.svg" alt="Horizon Summit 2027">
+    <div class="tag">Spring 2027<br>Clearwater Beach, FL</div>
+  </div>
+  <div class="stripe"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</header>
+
+<main>
+  <!-- AGENDA -->
+  <section class="view on" id="v-agenda">
+    <div class="now" id="nowCard"></div>
+    <div class="now" id="nextCard"></div>
+    <div class="days" id="days"></div>
+    <div id="agendaList"></div>
+    <p class="samplenote">Sample app built by <a href="https://teamtrvl.com" target="_top">TeamTrvl</a>. The event, people and companies are made up.</p>
+  </section>
+
+  <!-- ATTENDEES -->
+  <section class="view" id="v-people">
+    <h2>Attendees</h2>
+    <input class="search" id="q" type="search" placeholder="Search name or company" autocomplete="off">
+    <div class="chips" id="chips"></div>
+    <div class="count" id="count"></div>
+    <div id="people"></div>
+  </section>
+
+  <!-- NOTES -->
+  <section class="view" id="v-notes">
+    <h2>My Notes</h2>
+    <div class="sub">Saved on this phone only. Add notes from any session or attendee, or jot them here.</div>
+    <div class="card">
+      <h3>General notes</h3>
+      <div id="generalNote"></div>
+    </div>
+    <div id="notesList"></div>
+    <div class="card" id="notesExport">
+      <h3>Save or send your notes</h3>
+      <div class="btns" style="margin-top:4px">
+        <button class="btn" onclick="shareNotes()">Share / Email</button>
+        <button class="btn ghost" onclick="copyNotes()">Copy all</button>
+        <button class="btn ghost" onclick="downloadNotes()">Download .txt</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAP -->
+  <section class="view" id="v-map">
+    <h2>Meeting Space Map</h2>
+    <div class="sub">Sample layout of the conference rooms</div>
+    <div class="card map" id="mapCard"></div>
+  </section>
+
+  <!-- HOTEL -->
+  <section class="view" id="v-hotel">
+    <div class="hero">
+      <div class="art" role="img" aria-label="Beach at sunset"></div>
+      <div id="hotelName"></div>
+    </div>
+    <div class="card" id="wifiCard"></div>
+    <div class="card" id="addrCard"></div>
+    <div class="card" id="sponCard"></div>
+    <div class="card links" id="linksCard"></div>
+    <div class="card" id="assocCard"></div>
+    <div class="btns" style="justify-content:center;margin-bottom:8px">
+      <button class="btn ghost" onclick="openSplash(true)">How to add this app to your home screen</button>
+    </div>
+    <p class="samplenote"><b>This is a sample app built by TeamTrvl.</b> Horizon Summit, the Sample Industry Association, the speakers, sponsors and attendees are all made up. The hotel is a real resort shown as an example. Want one for your event? Visit <a href="https://teamtrvl.com/events/" target="_top">teamtrvl.com</a>.</p>
+  </section>
+</main>
+<nav><div class="in">
+  <button class="on" data-v="agenda"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>Agenda</button>
+  <button data-v="people"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 4.9"/></svg>Attendees</button>
+  <button data-v="notes"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Notes</button>
+  <button data-v="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Map</button>
+  <button data-v="hotel"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Info</button>
+</div></nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><button class="x" onclick="closeSheet()" aria-label="Close">×</button><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+<div class="mapview" id="mapview"><button class="x" onclick="closeMap()" aria-label="Close">×</button><button class="zm" id="zmBtn" onclick="toggleZoom()">Zoom in</button><div class="mapscroll" id="mapscroll"><img id="mapimg" alt="Hotel property map"></div></div>
+
+
+<!-- SPLASH: add to home screen -->
+<div class="splash" id="splash"><div class="wrap">
+  <img class="logo" src="logo.svg" alt="Horizon Summit 2027">
+  <div class="stripe"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <h1>Welcome to Clearwater Beach!</h1>
+  <p class="lead">Horizon Summit 2027 · Apr 18–20<br>Put this app on your home screen so the agenda, attendee list, and wifi are one tap away.</p>
+  <div class="ostabs" id="ostabs">
+    <button data-os="ios">iPhone</button><button data-os="android">Android</button>
+  </div>
+  <ol class="steps" id="steps"></ol>
+  <div class="go">
+    <button class="btn" id="installBtn" style="display:none">Add to Home Screen</button>
+    <button class="btn ghost" id="skipBtn">Continue to the app</button>
+    <div class="note">You can reopen these steps anytime from the Info tab.</div>
+  </div>
+</div></div>
+<div class="pointer" id="pointer">⬇️</div>
+
+<script>
+/* ============================================================
+   CONFIG — the only section you should need to edit
+   SAMPLE APP: everything below is made up for the TeamTrvl demo.
+   ============================================================ */
+const CONFIG = {
+  // Real apps: Google Sheet → File → Share → Publish to web → CSV link.
+  // The sample uses the built-in SAMPLE_ROSTER below instead.
+  ROSTER_CSV_URL: "",
+
+  WIFI_NETWORK: "HorizonSummit_Guest",
+  WIFI_PASSWORD: "SUMMIT2027",
+
+  HOTEL_MAP_IMG: "map.svg",
+
+  HOTEL: {
+    name: "Sheraton Sand Key Resort",
+    address: "1160 Gulf Boulevard, Clearwater Beach, FL 33767",
+  },
+
+  LINKS: [
+    ["Get an app like this for your event", "https://teamtrvl.com/events/"],
+    ["See how TeamTrvl works", "https://teamtrvl.com/#how"],
+  ],
+};
+
+/* ============================================================
+   EVENT DATA (sample)
+   ============================================================ */
+const SPONSORS = {
+  quillmark: { name:"Quillmark Analytics", what:"Welcome Reception sponsor", logo:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20240%2060%22%3E%3Crect%20x%3D%2212%22%20y%3D%2230%22%20width%3D%228%22%20height%3D%2218%22%20rx%3D%222%22%20fill%3D%22%232BB3B1%22/%3E%3Crect%20x%3D%2226%22%20y%3D%2220%22%20width%3D%228%22%20height%3D%2228%22%20rx%3D%222%22%20fill%3D%22%232BB3B1%22/%3E%3Crect%20x%3D%2240%22%20y%3D%2210%22%20width%3D%228%22%20height%3D%2238%22%20rx%3D%222%22%20fill%3D%22%232BB3B1%22/%3E%3Ctext%20x%3D%2262%22%20y%3D%2231%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2221%22%20font-weight%3D%22700%22%20fill%3D%22%231b1b1b%22%3EQuillmark%3C/text%3E%3Ctext%20x%3D%2263%22%20y%3D%2248%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22600%22%20letter-spacing%3D%222%22%20fill%3D%22%23777%22%3EANALYTICS%3C/text%3E%3C/svg%3E" },
+  tidewell: { name:"Tidewell Receivables", what:"Breakfast sponsor", logo:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20240%2060%22%3E%3Cpath%20d%3D%22M10%2034c7-10%2013-10%2020%200s13%2010%2020%200%22%20fill%3D%22none%22%20stroke%3D%22%231F3A5F%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M10%2022c7-10%2013-10%2020%200s13%2010%2020%200%22%20fill%3D%22none%22%20stroke%3D%22%231F3A5F%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.5%22/%3E%3Ctext%20x%3D%2262%22%20y%3D%2231%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2221%22%20font-weight%3D%22700%22%20fill%3D%22%231b1b1b%22%3ETidewell%3C/text%3E%3Ctext%20x%3D%2263%22%20y%3D%2248%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22600%22%20letter-spacing%3D%222%22%20fill%3D%22%23777%22%3ERECEIVABLES%3C/text%3E%3C/svg%3E" },
+  orbitra: { name:"Orbitra Software", what:"Coffee break sponsor", logo:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20240%2060%22%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2230%22%20r%3D%2218%22%20fill%3D%22%235B4B8A%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2230%22%20r%3D%228%22%20fill%3D%22%23fff%22/%3E%3Ctext%20x%3D%2262%22%20y%3D%2231%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2221%22%20font-weight%3D%22700%22%20fill%3D%22%231b1b1b%22%3EOrbitra%3C/text%3E%3Ctext%20x%3D%2263%22%20y%3D%2248%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22600%22%20letter-spacing%3D%222%22%20fill%3D%22%23777%22%3ESOFTWARE%3C/text%3E%3C/svg%3E" },
+  brantley: { name:"Brantley & Voss Legal", what:"Networking Lunch sponsor", logo:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20240%2060%22%3E%3Crect%20x%3D%2212%22%20y%3D%2212%22%20width%3D%2236%22%20height%3D%2236%22%20rx%3D%228%22%20fill%3D%22%23C8406A%22/%3E%3Cpath%20d%3D%22M22%2030h16M30%2022v16%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%3Ctext%20x%3D%2262%22%20y%3D%2231%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2221%22%20font-weight%3D%22700%22%20fill%3D%22%231b1b1b%22%3EBrantley%20%26amp%3B%20Voss%3C/text%3E%3Ctext%20x%3D%2263%22%20y%3D%2248%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22600%22%20letter-spacing%3D%222%22%20fill%3D%22%23777%22%3ELEGAL%3C/text%3E%3C/svg%3E" },
+};
+
+// Associate Members — logo shown on the Info tab and on matching roster cards.
+const ASSOCIATES = [
+  { name:"Quillmark Analytics", match:/quillmark/i, logo:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20240%2060%22%3E%3Crect%20x%3D%2212%22%20y%3D%2230%22%20width%3D%228%22%20height%3D%2218%22%20rx%3D%222%22%20fill%3D%22%232BB3B1%22/%3E%3Crect%20x%3D%2226%22%20y%3D%2220%22%20width%3D%228%22%20height%3D%2228%22%20rx%3D%222%22%20fill%3D%22%232BB3B1%22/%3E%3Crect%20x%3D%2240%22%20y%3D%2210%22%20width%3D%228%22%20height%3D%2238%22%20rx%3D%222%22%20fill%3D%22%232BB3B1%22/%3E%3Ctext%20x%3D%2262%22%20y%3D%2231%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2221%22%20font-weight%3D%22700%22%20fill%3D%22%231b1b1b%22%3EQuillmark%3C/text%3E%3Ctext%20x%3D%2263%22%20y%3D%2248%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22600%22%20letter-spacing%3D%222%22%20fill%3D%22%23777%22%3EANALYTICS%3C/text%3E%3C/svg%3E" },
+  { name:"Tidewell Receivables", match:/tidewell/i, logo:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20240%2060%22%3E%3Cpath%20d%3D%22M10%2034c7-10%2013-10%2020%200s13%2010%2020%200%22%20fill%3D%22none%22%20stroke%3D%22%231F3A5F%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M10%2022c7-10%2013-10%2020%200s13%2010%2020%200%22%20fill%3D%22none%22%20stroke%3D%22%231F3A5F%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.5%22/%3E%3Ctext%20x%3D%2262%22%20y%3D%2231%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2221%22%20font-weight%3D%22700%22%20fill%3D%22%231b1b1b%22%3ETidewell%3C/text%3E%3Ctext%20x%3D%2263%22%20y%3D%2248%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22600%22%20letter-spacing%3D%222%22%20fill%3D%22%23777%22%3ERECEIVABLES%3C/text%3E%3C/svg%3E" },
+  { name:"Orbitra Software", match:/orbitra/i, logo:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20240%2060%22%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2230%22%20r%3D%2218%22%20fill%3D%22%235B4B8A%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2230%22%20r%3D%228%22%20fill%3D%22%23fff%22/%3E%3Ctext%20x%3D%2262%22%20y%3D%2231%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2221%22%20font-weight%3D%22700%22%20fill%3D%22%231b1b1b%22%3EOrbitra%3C/text%3E%3Ctext%20x%3D%2263%22%20y%3D%2248%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22600%22%20letter-spacing%3D%222%22%20fill%3D%22%23777%22%3ESOFTWARE%3C/text%3E%3C/svg%3E" },
+  { name:"Brantley & Voss Legal", match:/brantley/i, logo:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20240%2060%22%3E%3Crect%20x%3D%2212%22%20y%3D%2212%22%20width%3D%2236%22%20height%3D%2236%22%20rx%3D%228%22%20fill%3D%22%23C8406A%22/%3E%3Cpath%20d%3D%22M22%2030h16M30%2022v16%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%3Ctext%20x%3D%2262%22%20y%3D%2231%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2221%22%20font-weight%3D%22700%22%20fill%3D%22%231b1b1b%22%3EBrantley%20%26amp%3B%20Voss%3C/text%3E%3Ctext%20x%3D%2263%22%20y%3D%2248%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22600%22%20letter-spacing%3D%222%22%20fill%3D%22%23777%22%3ELEGAL%3C/text%3E%3C/svg%3E" },
+  { name:"Larkspur Data", match:/larkspur/i, logo:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20240%2060%22%3E%3Cpath%20d%3D%22M12%2046%2030%2012%2048%2046z%22%20fill%3D%22%23E89B2D%22/%3E%3Ctext%20x%3D%2262%22%20y%3D%2231%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2221%22%20font-weight%3D%22700%22%20fill%3D%22%231b1b1b%22%3ELarkspur%3C/text%3E%3Ctext%20x%3D%2263%22%20y%3D%2248%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22600%22%20letter-spacing%3D%222%22%20fill%3D%22%23777%22%3EDATA%3C/text%3E%3C/svg%3E" },
+  { name:"Corvane Credit Partners", match:/corvane/i, logo:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20240%2060%22%3E%3Cpath%20d%3D%22M30%2010%2050%2030%2030%2050%2010%2030z%22%20fill%3D%22%23E4572E%22/%3E%3Cpath%20d%3D%22M30%2021%2039%2030%2030%2039%2021%2030z%22%20fill%3D%22%23fff%22/%3E%3Ctext%20x%3D%2262%22%20y%3D%2231%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2221%22%20font-weight%3D%22700%22%20fill%3D%22%231b1b1b%22%3ECorvane%3C/text%3E%3Ctext%20x%3D%2263%22%20y%3D%2248%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22600%22%20letter-spacing%3D%222%22%20fill%3D%22%23777%22%3ECREDIT%20PARTNERS%3C/text%3E%3C/svg%3E" },
+];
+const assocFor = company => ASSOCIATES.find(a=>a.match.test(company||""));
+
+// Speaker photo, or initials if no photo yet
+const spPic=(sp,big)=>sp.img?`<img src="${sp.img}" alt="">`:`<span class="sp-ini${big?" big":""}">${esc(sp.name.split(",")[0].split(" ").map(w=>w[0]).join("").slice(0,2))}</span>`;
+
+const SPEAKERS = {
+  dana:   { name:"Dana Whitfield, Esq.", org:"Partner, Brantley & Voss Legal",
+            bio:"Dana advises companies on contracts, claims and collections, and has spent the last two years helping legal and finance teams put AI tools to work safely. (Sample speaker.)" },
+  marcus: { name:"Marcus Ellery", org:"Founder, Ellery Risk Advisors",
+            bio:"A former fraud investigator, Marcus now trains finance and operations teams to spot the warning signs of fake customers and shell companies before the first invoice goes out. (Sample speaker.)" },
+  jordan: { name:"Jordan Hale, CCE", org:"Hale Leadership Group",
+            bio:"Jordan coaches managers on building teams that can make good decisions on their own. (Sample speaker.)" },
+  renee:  { name:"Renée Okafor", org:"VP Operations, Orbitra Software",
+            bio:"Renée leads a 200-person operations team and writes about the managers who turn strategy into results. (Sample speaker.)" },
+  priya:  { name:"Priya Natarajan, PhD", org:"Chief Economist, Larkspur Data",
+            bio:"Priya tracks the numbers behind business credit, freight and consumer demand, and is known for making economics short and useful. (Sample speaker.)" },
+};
+
+// kind → color + label.  Times are local Clearwater time (Eastern).
+// Room assignments: add  room:"Palm Room"  to any item below and it shows on the agenda + detail panel.
+const KIND = {
+  session:{c:"var(--pink)",l:"Session"}, meal:{c:"var(--orange)",l:"Meal"}, social:{c:"var(--purple)",l:"Social"},
+  meeting:{c:"var(--navy)",l:"Meeting"}, break:{c:"var(--line)",l:"Break"}, general:{c:"var(--teal)",l:"General"},
+  excursion:{c:"var(--teal)",l:"Optional"},
+};
+
+const DAYS = [
+  { d:"2027-04-18", label:"Sunday", short:"Sun · Apr 18", items:[
+    {s:"15:00",e:"17:00",k:"general",t:"Registration & Check-in",room:"Lobby – Gulf Room"},
+    {s:"15:00",e:"16:00",k:"meeting",t:"Board of Directors Meeting",room:"Coquina Room – 3rd Floor"},
+    {s:"16:00",e:"16:30",k:"meeting",t:"Sponsor Orientation",room:"Sundial Room – 4th Floor"},
+    {s:"16:45",e:"17:30",k:"session",t:"Developing the Next Generation of Leaders",sp:"jordan",room:"Palm Room",
+      desc:"How to prepare your team for bigger decisions and more responsibility. We'll cover coaching judgment, building confidence, working across departments and creating real growth opportunities."},
+    {s:"17:30",e:"19:00",k:"social",t:"Welcome Reception",spon:"quillmark",room:"Coastal Room",
+      desc:"Kick off the Summit with drinks and appetizers overlooking the Gulf. Name badges are at registration."},
+  ]},
+  { d:"2027-04-19", label:"Monday", short:"Mon · Apr 19", items:[
+    {s:"08:00",e:"09:00",k:"meal",t:"Breakfast",spon:"tidewell",room:"Gulf Room"},
+    {s:"09:00",e:"09:30",k:"general",t:"Welcome & Opening Remarks",room:"Palm Room"},
+    {s:"09:30",e:"10:30",k:"session",t:"Spotting Fraud Before It Costs You",sp:"marcus",room:"Palm Room",
+      desc:"Fake customers, look-alike companies and businesses that change names after running up unpaid bills. Marcus walks through <b>real warning signs and simple checks</b> you can add to your process this month."},
+    {s:"10:30",e:"10:45",k:"break",t:"Coffee Break",spon:"orbitra",room:"Palm Room Foyer"},
+    {s:"10:45",e:"12:00",k:"session",t:"Using AI to Review Contracts and Claims",sp:"dana",room:"Palm Room",
+      desc:"AI is everywhere, but using it well is the hard part. Dana shows <b>how AI can help you read long contracts, summarize filings and draft claims</b>, and where you still need a person to check the work."},
+    {s:"12:00",e:"13:00",k:"meal",t:"Networking Lunch",spon:"brantley",room:"Gulf Room"},
+    {s:"13:00",e:"17:00",k:"meeting",t:"Afternoon Roundtables",sub:["Best Practices Roundtable — Palm Room","Industry Trends Roundtable — Coquina Room, 3rd Floor","New Members Roundtable — Sundial Room, 4th Floor"],
+      desc:"Pick the roundtable that fits you best:<ul class='sublist'><li>Best Practices Roundtable — <b>Palm Room</b></li><li>Industry Trends Roundtable — <b>Coquina Room, 3rd Floor</b></li><li>New Members Roundtable — <b>Sundial Room, 4th Floor</b></li></ul><p>Break from 3:00 – 3:15 pm.</p>"},
+    {s:"15:00",e:"15:15",k:"break",t:"Break",spon:"orbitra",room:"Sundial & Palm Room"},
+    {s:"18:30",e:"21:30",k:"social",t:"Sunset Dinner on the Lawn",room:"Event Lawn",
+      desc:"Dinner and drinks are covered. Just show up ready to relax and enjoy the sunset. Dress is beach casual."},
+  ]},
+  { d:"2027-04-20", label:"Tuesday", short:"Tue · Apr 20", items:[
+    {s:"08:00",e:"09:00",k:"meal",t:"Breakfast",spon:"tidewell",room:"Coastal Room"},
+    {s:"09:00",e:"10:15",k:"session",t:"Leading From the Middle",sp:"renee",room:"Palm Room",
+      desc:"Middle managers connect the plan with the people doing the work. Renée shares <b>simple habits that build trust, recognition and follow-through</b> on any team."},
+    {s:"10:15",e:"10:30",k:"break",t:"Coffee Break",spon:"orbitra",room:"Palm Room Foyer"},
+    {s:"10:30",e:"11:30",k:"session",t:"2027 Economic Outlook",sp:"priya",room:"Palm Room",
+      desc:"A fast <b>snapshot of where the economy is headed</b>: the numbers that matter, the trends to watch and what they could mean for your business in the months ahead."},
+    {s:"11:30",e:"11:45",k:"general",t:"Closing Remarks & Prize Drawing",room:"Palm Room"},
+    {s:"12:00",e:"15:30",k:"excursion",t:"Optional Excursion: Dolphin Boat Tour",room:"Meet in the Lobby",desc:"Optional excursion — <b>lunch included!</b> Sign up at registration."},
+  ]},
+];
+
+// Sample attendee list (real apps pull this from a Google Sheet)
+const SAMPLE_ROSTER = `Company,First Name,Last Name,Type,Email
+Redwater Freight,Alicia,Brennan,Member,
+Redwater Freight,Tom,Gaskill,Member,
+Plainsview Logistics,Kendra,Moss,Member,
+Plainsview Logistics,Luis,Ortega,Member,
+Copperline Telecom,Grace,Albright,Member,
+Copperline Telecom,Derek,Fanning,Member,
+Copperline Telecom,Mei,Tanaka,Member,
+Bayside Distribution,Owen,Pruitt,Member,
+Bayside Distribution,Sofia,Reyes,Member,
+Ironleaf Manufacturing,Janelle,Cartwright,Member,
+Ironleaf Manufacturing,Victor,Lindqvist,Member,
+Granite Peak Supply,Hannah,Doyle,Member,
+Granite Peak Supply,Andre,Whitaker,Member,
+Silverbrook Foods,Rachel,Kim,Member,
+Silverbrook Foods,Ben,Novak,Member,
+Northfork Building Products,Carla,Jimenez,Member,
+Northfork Building Products,Paul,Esposito,Member,
+Lakeshore Packaging,Nadia,Farouk,Member,
+Lakeshore Packaging,Chris,Underwood,Member,
+Prairie Wind Energy,Molly,Garrison,Member,
+Prairie Wind Energy,Sam,Okonjo,Member,
+Harborview Chemicals,Ellen,Vasquez,Member,
+Harborview Chemicals,Ian,McAllister,Member,
+Clearpoint Wireless,Tanya,Brooks,Member,
+Clearpoint Wireless,Marco,Ruiz,Member,
+Summitridge Steel,Leah,Hoffman,Member,
+Summitridge Steel,Greg,Yates,Member,
+Quillmark Analytics,Jessica,Lowe,Associate,jessica.lowe@quillmark.example
+Quillmark Analytics,Ryan,Patel,Associate,ryan.patel@quillmark.example
+Tidewell Receivables,Monica,Sterling,Associate,msterling@tidewell.example
+Orbitra Software,Kevin,Daly,Associate,kevin@orbitra.example
+"Brantley & Voss Legal",Amanda,Price,Associate,aprice@brantleyvoss.example
+Larkspur Data,Wes,Holloway,Associate,wes.holloway@larkspur.example
+Corvane Credit Partners,Diane,Fischer,Associate,dfischer@corvane.example
+Corvane Credit Partners,Jamal,Greene,Associate,jgreene@corvane.example
+"Brantley & Voss Legal",Dana,Whitfield,Speaker,
+Ellery Risk Advisors,Marcus,Ellery,Speaker,
+Hale Leadership Group,Jordan,Hale,Speaker,
+Orbitra Software,Renée,Okafor,Speaker,
+Larkspur Data,Priya,Natarajan,Speaker,
+Sample Industry Association,Laura,Bennett,Staff,
+Sample Industry Association,Mike,Sandoval,Staff,`;
+</script>
+<script>
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1600)}
+function fmt(hm){let [h,m]=hm.split(":").map(Number);const ap=h>=12?"pm":"am";h=h%12||12;return `${h}:${String(m).padStart(2,"0")} ${ap}`}
+// current time in Clearwater as "YYYY-MM-DDTHH:MM" (add ?now=2027-04-19T09:45 to the URL to test)
+function nowET(){
+  const o=new URLSearchParams(location.search).get("now"); if(o) return o;
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const mon=d=>MONTHS[+d.slice(5,7)-1];
+const allItems = () => DAYS.flatMap((d,di)=>d.items.map((it,ii)=>({...it,day:d,di,ii,start:`${d.d}T${it.s}`,end:`${d.d}T${it.e}`})));
+
+/* ============================================================
+   AGENDA
+   ============================================================ */
+let curDay = 0;
+function pickDefaultDay(){ const today=nowET().slice(0,10); const i=DAYS.findIndex(d=>d.d===today); return i<0?0:i; }
+
+function renderDays(){
+  $("#days").innerHTML = DAYS.map((d,i)=>`<button class="${i===curDay?"on":""}" data-i="${i}">${d.label}<small>${mon(d.d)} ${+d.d.slice(8)}</small></button>`).join("");
+  $("#days").querySelectorAll("button").forEach(b=>b.onclick=()=>{curDay=+b.dataset.i;renderDays();renderAgenda();});
+}
+function renderAgenda(){
+  const n=nowET(), d=DAYS[curDay];
+  $("#agendaList").innerHTML = d.items.map((it,ii)=>{
+    const st=`${d.d}T${it.s}`, en=`${d.d}T${it.e}`, K=KIND[it.k];
+    const live = n>=st && n<en, past = n>=en;
+    const sp = it.sp && SPEAKERS[it.sp];
+    const spo = it.spon && SPONSORS[it.spon];
+    const clickable = !!(it.desc || sp || spo);
+    return `<button class="slot ${clickable?"":"plain"} ${live?"live":""} ${past?"past":""}" style="--c:${K.c}" ${clickable?`data-i="${ii}"`:"disabled"}>
+      <div class="t">${fmt(it.s)}<br><span style="font-weight:500">${fmt(it.e)}</span></div>
+      <div class="b">
+        ${live?`<span class="badge" style="--c:var(--teal)">Happening now</span><br>`:(it.k==="session"||it.k==="excursion"||it.k==="social")?`<span class="badge" style="--c:${K.c}">${K.l}</span><br>`:""}
+        <div class="ti">${esc(it.t)}</div>
+        ${it.room?`<div class="meta">📍 ${esc(it.room)}</div>`:""}
+        ${it.sub?`<div class="meta">${it.sub.map(esc).join("<br>")}</div>`:""}
+        ${sp?`<div class="sp">${spPic(sp)}${esc(sp.name)}</div>`:""}
+        ${spo?`<div class="spon"><span>Sponsored by</span><img src="${spo.logo}" alt="${esc(spo.name)}"></div>`:""}
+      </div>
+      ${clickable?`<div class="chev">›</div>`:""}
+    </button>`;
+  }).join("");
+  $("#agendaList").querySelectorAll(".slot[data-i]").forEach(b=>b.onclick=()=>openSession(curDay,+b.dataset.i));
+  renderNow();
+}
+function renderNow(){
+  const n=nowET(), items=allItems().filter(i=>i.k!=="break");
+  const live=items.filter(i=>n>=i.start&&n<i.end).sort((a,b)=>b.start.localeCompare(a.start))[0];
+  const next=items.filter(i=>i.start>n).sort((a,b)=>a.start.localeCompare(b.start))[0];
+  const card=(el,label,i)=>{ if(!i){el.classList.remove("on");return;}
+    el.classList.add("on");
+    el.innerHTML=`<small>${label}</small><b>${esc(i.t)}</b><span>${i.day.label} · ${fmt(i.s)} – ${fmt(i.e)}</span>`;
+    el.style.cursor=(i.desc||i.sp||i.spon)?"pointer":"default";
+    el.onclick=()=>{ if(i.desc||i.sp||i.spon){ curDay=i.di; renderDays(); renderAgenda(); openSession(i.di,i.ii);} };
+  };
+  const eventStarted = n >= `${DAYS[0].d}T00:00`;
+  card($("#nowCard"),"Happening now",live);
+  card($("#nextCard"),eventStarted?"Up next":`First up · ${DAYS[0].label}, ${mon(DAYS[0].d)} ${+DAYS[0].d.slice(8)}`,next);
+}
+function openSession(di,ii){
+  const d=DAYS[di], it=d.items[ii], sp=it.sp&&SPEAKERS[it.sp], K=KIND[it.k], spo=it.spon&&SPONSORS[it.spon];
+  openSheet(`
+    <span class="badge" style="--c:${K.c}">${K.l}</span>
+    <h4>${esc(it.t)}</h4>
+    <div class="when">${d.label}, ${mon(d.d)} ${+d.d.slice(8)} · ${fmt(it.s)} – ${fmt(it.e)}${it.room?`<br>📍 ${esc(it.room)}`:""}</div>
+    ${spo?`<div class="sponbig"><small>Sponsored by</small><img src="${spo.logo}" alt="${esc(spo.name)}"><b>${esc(spo.name)}</b></div>`:""}
+    ${it.desc?`<div class="desc">${it.desc}</div>`:""}
+    ${noteBox(sessionKey(d,it), {type:"session", label:it.t, sub:`${d.label} · ${fmt(it.s)}${sp?" · "+sp.name:""}`, order:`${d.d}T${it.s}`})}
+    ${sp?`<div class="who">${spPic(sp,true)}<div><b>${esc(sp.name)}</b><span>${esc(sp.org)}</span>${sp.email?`<a class="em" href="mailto:${esc(sp.email)}">${esc(sp.email)}</a>`:""}</div></div>
+         ${sp.bio?`<div class="desc">${esc(sp.bio)}</div>`:""}`:""}
+  `);
+  wireNoteBox();
+}
+
+/* ============================================================
+   ATTENDEES (live from Google Sheet CSV)
+   Shows name + company (+ email for Associates if an Email column is added).
+   ============================================================ */
+let roster = [], filter = "all";
+function parseCSV(txt){
+  const rows=[];let row=[],f="",q=false;
+  for(let i=0;i<txt.length;i++){const c=txt[i];
+    if(q){ if(c==='"'){ if(txt[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){row.push(f);f="";}
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&txt[i+1]==='\n')i++; row.push(f);rows.push(row);row=[];f=""; }
+    else f+=c;
+  }
+  if(f||row.length){row.push(f);rows.push(row);}
+  return rows.filter(r=>r.some(x=>x.trim()));
+}
+// Member Type values in the sheet → app categories
+const TYPES = {
+  industry:  {label:"Industry",   plural:"Industry",   color:""},
+  associate: {label:"Associate",  plural:"Associates", color:"var(--orange)"},
+  speaker:   {label:"Speaker",    plural:"Speakers",   color:"var(--pink)"},
+  staff:     {label:"Staff",      plural:"Staff",      color:"var(--navy)"},
+};
+function typeOf(v){ v=(v||"").toLowerCase();
+  if(/assoc|vendor|sponsor/.test(v)) return "associate";
+  if(/speak|present/.test(v)) return "speaker";
+  if(/staff|organizer/.test(v)) return "staff";
+  return "industry";
+}
+function toPeople(rows){
+  if(!rows.length) return [];
+  const h=rows[0].map(x=>x.trim().toLowerCase());
+  const col=(...names)=>h.findIndex(x=>names.includes(x));
+  const iC=col("company","organization"), iF=col("first name","first"), iL=col("last name","last"), iT=col("type","member type"), iE=col("email","e-mail");
+  return rows.slice(1).map(r=>({
+    company:(r[iC]||"").trim(), first:(r[iF]||"").trim(), last:(r[iL]||"").trim(),
+    type:typeOf(r[iT]),
+    email:(r[iE]||"").trim(),
+  })).filter(p=>p.first||p.last)
+    .sort((a,b)=>(a.last+a.first).localeCompare(b.last+b.first));
+}
+async function loadRoster(){
+  const cached=null;
+  if(cached){ try{roster=JSON.parse(cached);}catch(e){} }
+  renderPeople();
+  if(!CONFIG.ROSTER_CSV_URL){ roster=toPeople(parseCSV(SAMPLE_ROSTER)); renderPeople(); return; }
+  try{
+    const url=CONFIG.ROSTER_CSV_URL+(CONFIG.ROSTER_CSV_URL.includes("?")?"&":"?")+"t="+Date.now();
+    const r=await fetch(url,{cache:"no-store"}); if(!r.ok) throw 0;
+    const p=toPeople(parseCSV(await r.text()));
+    if(p.length){ roster=p;  renderPeople(); }
+  }catch(e){ /* offline: keep cached list */ }
+}
+const AVC=["var(--red)","var(--navy)","var(--teal)","var(--orange)","var(--pink)","var(--purple)"];
+function renderPeople(){
+  const q=$("#q").value.trim().toLowerCase();
+  const list=roster.filter(p=>(filter==="all"||p.type===filter) && (!q || `${p.first} ${p.last} ${p.company}`.toLowerCase().includes(q)));
+  if(!roster.length){
+    $("#count").textContent="";
+    $("#people").innerHTML=`<div class="empty"><b>The attendee list is coming soon.</b><br>Check back closer to the conference.</div>`;
+    return;
+  }
+  const counts={}; roster.forEach(p=>counts[p.type]=(counts[p.type]||0)+1);
+  const present=Object.keys(TYPES).filter(k=>counts[k]);
+  $("#chips").style.display=present.length>1?"flex":"none";
+  $("#chips").innerHTML=[`<button data-f="all" class="${filter==="all"?"on":""}">All</button>`]
+    .concat(present.map(k=>`<button data-f="${k}" class="${filter===k?"on":""}">${TYPES[k].plural}</button>`)).join("");
+  $("#chips").querySelectorAll("button").forEach(b=>b.onclick=()=>{filter=b.dataset.f;renderPeople();});
+  $("#count").textContent=`${roster.length} attending · `+present.map(k=>`${counts[k]} ${TYPES[k].plural.toLowerCase()}`).join(" · ")+(q||filter!=="all"?` — showing ${list.length}`:"");
+  if(!list.length){ $("#people").innerHTML=`<div class="empty">No matches.</div>`; return; }
+  let last="", html="";
+  list.forEach(p=>{
+    const L=(p.last||p.first)[0].toUpperCase();
+    if(L!==last && !q){ html+=`<div class="letter">${L}</div>`; last=L; }
+    const ini=((p.first[0]||"")+(p.last[0]||"")).toUpperCase();
+    const c=AVC[(p.last.charCodeAt(0)||0)%AVC.length];
+    const hasNote=!!(NOTES[personKey(p)]&&NOTES[personKey(p)].text.trim());
+    html+=`<div class="person" data-pk="${esc(personKey(p))}"><div class="av" style="background:${c}">${esc(ini)}</div>
+      <div style="min-width:0"><div class="n">${esc(p.first)} ${esc(p.last)}${hasNote?` <span class="has-note" title="You have notes">📝</span>`:""}</div><div class="co">${esc(p.company)}</div>
+      ${p.type==="associate"&&p.email?`<a class="em" href="mailto:${esc(p.email)}" onclick="event.stopPropagation()">${esc(p.email)}</a>`:""}
+      ${assocFor(p.company)?`<img class="plogo" src="${assocFor(p.company).logo}" alt="${esc(assocFor(p.company).name)} logo">`:""}</div>
+      ${TYPES[p.type]&&TYPES[p.type].color?`<span class="ty" style="color:${TYPES[p.type].color}">${TYPES[p.type].label}</span>`:""}</div>`;
+  });
+  $("#people").innerHTML=html;
+  $("#people").querySelectorAll(".person").forEach(el=>el.onclick=()=>{ const p=roster.find(x=>personKey(x)===el.dataset.pk); if(p) openPerson(p); });
+}
+$("#q").addEventListener("input",renderPeople);
+
+
+/* ============================================================
+   HOTEL & WIFI
+   ============================================================ */
+function renderHotel(){
+  const H=CONFIG.HOTEL, enc=encodeURIComponent(`${H.name}, ${H.address}`);
+  $("#hotelName").innerHTML=`${esc(H.name)}<small>${esc(H.address)}</small>`;
+  $("#wifiCard").innerHTML = `<h3>Hotel Wifi</h3>` + (CONFIG.WIFI_NETWORK
+    ? `<div class="wifi-row"><div><small>Network</small><b>${esc(CONFIG.WIFI_NETWORK)}</b></div><button class="btn ghost" data-copy="${esc(CONFIG.WIFI_NETWORK)}">Copy</button></div>
+       ${CONFIG.WIFI_PASSWORD?`<div class="wifi-row"><div><small>Password</small><b>${esc(CONFIG.WIFI_PASSWORD)}</b></div><button class="btn" data-copy="${esc(CONFIG.WIFI_PASSWORD)}">Copy</button></div>`:`<div class="wifi-row"><div><small>Password</small><b>None needed</b></div></div>`}`
+    : `<div class="tbd">Wifi details will be posted here before the conference.</div>`);
+  $("#mapCard").innerHTML = (CONFIG.HOTEL_MAP_IMG
+    ? `<img src="${esc(CONFIG.HOTEL_MAP_IMG)}" alt="Hotel property map" onclick="openMap()" style="cursor:zoom-in"><div class="sub" style="margin:8px 0 0">Tap the map to view full screen and zoom.</div>`
+    : `<div class="tbd">The hotel map will be posted here before the conference.</div>`);
+  $("#addrCard").innerHTML = `<h3>Getting There</h3><b>${esc(H.name)}</b><br>${esc(H.address)}
+    <div class="btns"><a class="btn" href="https://maps.apple.com/?q=${enc}" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=${enc}" target="_blank" rel="noopener">Google Maps</a></div>`;
+  $("#sponCard").innerHTML = `<h3>Thank You to Our Sponsors</h3>` + Object.values(SPONSORS).map(x=>`<div class="sponsor-row"><img src="${x.logo}" alt="${esc(x.name)}"><div><b>${esc(x.name)}</b><span>${esc(x.what)}</span></div></div>`).join("");
+  $("#assocCard").innerHTML = `<h3>Our Associate Members</h3><div class="sub" style="margin:0 0 12px">Thank you to the Associate Members joining us in Clearwater.</div><div class="assoc-grid">`
+    + ASSOCIATES.map(a=>`<button class="assoc-tile" data-co="${esc(a.name)}" aria-label="${esc(a.name)} — see attendees"><img src="${a.logo}" alt="${esc(a.name)}"></button>`).join("") + `</div><div class="sub" style="margin:10px 0 0">Tap a logo to see who's here from that company.</div>`;
+  document.querySelectorAll(".assoc-tile").forEach(b=>b.onclick=()=>{ $("#q").value=""; filter="all"; show("people"); const a=ASSOCIATES.find(x=>x.name===b.dataset.co); $("#q").value=a.name.split(/[ ,]/)[0]; renderPeople(); });
+  $("#linksCard").innerHTML = `<h3>Conference Links</h3>` + CONFIG.LINKS.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}<span>›</span></a>`).join("");
+  document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{
+    try{await navigator.clipboard.writeText(b.dataset.copy);toast("Copied");}catch(e){toast(b.dataset.copy);}
+  });
+}
+
+/* ============================================================
+   SHEET + NAV
+   ============================================================ */
+function openMap(){ $("#mapimg").src=CONFIG.HOTEL_MAP_IMG; $("#mapview").classList.add("on"); $("#mapview").classList.remove("zoom"); $("#zmBtn").textContent="Zoom in"; }
+function closeMap(){ $("#mapview").classList.remove("on"); }
+function toggleZoom(){ const z=$("#mapview").classList.toggle("zoom"); $("#zmBtn").textContent=z?"Zoom out":"Zoom in"; if(z){const sc=$("#mapscroll"); sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2;} }
+/* ============================================================
+   NOTES — stored on this device only (localStorage)
+   ============================================================ */
+let NOTES={};
+try{ NOTES=JSON.parse(store.get("sample-conf-notes")||"{}")||{}; }catch(e){ NOTES={}; }
+const saveNotes=()=>store.set("sample-conf-notes",JSON.stringify(NOTES));
+const personKey=p=>`p:${p.first}|${p.last}|${p.company}`.toLowerCase();
+const sessionKey=(d,it)=>`s:${d.d}T${it.s}|${it.t}`;
+function setNote(key,meta,text){
+  if(text.trim()) NOTES[key]={...meta,text,updated:Date.now()}; else delete NOTES[key];
+  saveNotes();
+}
+function noteBox(key,meta){
+  const n=NOTES[key];
+  return `<div class="notebox"><label for="nb">My notes</label>
+    <textarea id="nb" data-key="${esc(key)}" data-meta="${esc(JSON.stringify(meta))}" placeholder="Type your notes… they save automatically on this phone.">${esc(n?n.text:"")}</textarea>
+    <div class="saved" id="nbSaved"></div></div>`;
+}
+function wireNoteBox(){
+  const t=$("#nb"); if(!t) return; let h;
+  t.addEventListener("input",()=>{ clearTimeout(h); h=setTimeout(()=>{ setNote(t.dataset.key,JSON.parse(t.dataset.meta),t.value); $("#nbSaved").textContent="Saved"; renderNotes(); if($("#v-people").classList.contains("on")) renderPeople(); },400); });
+}
+function openPerson(p){
+  const ini=((p.first[0]||"")+(p.last[0]||"")).toUpperCase(), c=AVC[(p.last.charCodeAt(0)||0)%AVC.length], T=TYPES[p.type];
+  openSheet(`
+    <div class="p-head"><div class="av" style="background:${c}">${esc(ini)}</div>
+      <div><b>${esc(p.first)} ${esc(p.last)}</b><span>${esc(p.company)}</span>
+      ${T&&T.color?`<div><span class="badge" style="--c:${T.color};margin-top:6px">${T.label}</span></div>`:""}</div></div>
+    ${assocFor(p.company)?`<div class="sponbig" style="margin:14px 0 4px"><img src="${assocFor(p.company).logo}" alt="${esc(assocFor(p.company).name)} logo"></div>`:""}
+    ${p.type==="associate"&&p.email?`<div class="btns"><a class="btn" href="mailto:${esc(p.email)}">Email ${esc(p.first)}</a></div>`:""}
+    ${noteBox(personKey(p),{type:"person",label:`${p.first} ${p.last}`,sub:p.company,order:`${p.last} ${p.first}`.toLowerCase()})}
+  `);
+  wireNoteBox();
+}
+function renderNotes(){
+  // general note
+  if(!$("#gn")){
+    $("#generalNote").innerHTML=`<textarea id="gn" placeholder="Anything you want to remember from the conference…"></textarea><div class="saved" id="gnSaved"></div>`;
+    let h; $("#gn").addEventListener("input",()=>{ clearTimeout(h); h=setTimeout(()=>{ setNote("g:general",{type:"general",label:"General notes"},$("#gn").value); $("#gnSaved").textContent="Saved"; },400); });
+  }
+  if(document.activeElement!==$("#gn")) $("#gn").value=(NOTES["g:general"]||{}).text||"";
+  const all=Object.entries(NOTES).filter(([k,n])=>k!=="g:general"&&n.text&&n.text.trim());
+  const ses=all.filter(([k,n])=>n.type==="session").sort((a,b)=>String(a[1].order).localeCompare(String(b[1].order)));
+  const ppl=all.filter(([k,n])=>n.type==="person").sort((a,b)=>String(a[1].order).localeCompare(String(b[1].order)));
+  const item=([k,n])=>`<button class="note-item" data-k="${esc(k)}"><small>${n.type==="session"?"Session":"Attendee"}</small><b>${esc(n.label)}</b><div class="ns">${esc(n.sub||"")}</div><p>${esc(n.text)}</p></button>`;
+  $("#notesList").innerHTML =
+    (ses.length?`<div class="notes-h">Session notes</div>`+ses.map(item).join(""):"") +
+    (ppl.length?`<div class="notes-h">People I met</div>`+ppl.map(item).join(""):"") +
+    (!ses.length&&!ppl.length?`<div class="empty" style="margin-bottom:12px">No session or attendee notes yet.<br>Tap any session on the Agenda or any person on Attendees to add one.</div>`:"");
+  $("#notesList").querySelectorAll(".note-item").forEach(b=>b.onclick=()=>openNoteFromList(b.dataset.k));
+}
+function openNoteFromList(k){
+  if(k.startsWith("s:")){
+    for(let di=0;di<DAYS.length;di++){ const ii=DAYS[di].items.findIndex(it=>sessionKey(DAYS[di],it)===k); if(ii>=0) return openSession(di,ii); }
+  } else {
+    const p=roster.find(x=>personKey(x)===k);
+    if(p) return openPerson(p);
+    const n=NOTES[k]; // person no longer on roster: still allow editing
+    const [first,...rest]=(n.label||"").split(" ");
+    return openPerson({first:first||"",last:rest.join(" "),company:n.sub||"",type:"industry",email:""});
+  }
+}
+function notesText(){
+  const L=["Horizon Summit 2027 — My Notes","Clearwater Beach, FL · Apr 18–20, 2027",""];
+  const g=(NOTES["g:general"]||{}).text; if(g&&g.trim()) L.push("GENERAL NOTES","",g.trim(),"");
+  const all=Object.entries(NOTES).filter(([k,n])=>k!=="g:general"&&n.text&&n.text.trim());
+  const ses=all.filter(([k,n])=>n.type==="session").sort((a,b)=>String(a[1].order).localeCompare(String(b[1].order)));
+  const ppl=all.filter(([k,n])=>n.type==="person").sort((a,b)=>String(a[1].order).localeCompare(String(b[1].order)));
+  if(ses.length){ L.push("SESSION NOTES",""); ses.forEach(([k,n])=>L.push(`■ ${n.label}`,`  ${n.sub||""}`,n.text.trim(),"")); }
+  if(ppl.length){ L.push("PEOPLE I MET",""); ppl.forEach(([k,n])=>L.push(`■ ${n.label} — ${n.sub||""}`,n.text.trim(),"")); }
+  return L.join("\n");
+}
+const hasAnyNotes=()=>Object.values(NOTES).some(n=>n.text&&n.text.trim());
+async function shareNotes(){
+  if(!hasAnyNotes()) return toast("No notes yet");
+  const text=notesText();
+  if(navigator.share){ try{ await navigator.share({title:"Horizon Summit 2027 – My Notes",text}); return; }catch(e){ if(e&&e.name==="AbortError") return; } }
+  location.href="mailto:?subject="+encodeURIComponent("Horizon Summit 2027 – My Notes")+"&body="+encodeURIComponent(text);
+}
+async function copyNotes(){
+  if(!hasAnyNotes()) return toast("No notes yet");
+  try{ await navigator.clipboard.writeText(notesText()); toast("Notes copied"); }catch(e){ toast("Couldn't copy — try Share"); }
+}
+function downloadNotes(){
+  if(!hasAnyNotes()) return toast("No notes yet");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([notesText()],{type:"text/plain"})); a.download="Horizon-Summit-2027-Notes.txt";
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+}
+
+function openSheet(html){ $("#sheetBody").innerHTML=html; $("#sheet").scrollTop=0; $("#sheet").classList.add("on"); $("#scrim").classList.add("on"); }
+function closeSheet(){ $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); }
+$("#scrim").onclick=closeSheet;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet();closeMap();}});
+(function swipe(){ let y0=null; const s=$("#sheet");
+  s.addEventListener("touchstart",e=>{ y0=s.scrollTop<=0?e.touches[0].clientY:null; },{passive:true});
+  s.addEventListener("touchend",e=>{ if(y0!==null && e.changedTouches[0].clientY-y0>90) closeSheet(); y0=null; });
+})();
+function show(v){
+  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  if(v==="notes") renderNotes();
+  window.scrollTo(0,0); history.replaceState(null,"","#"+v);
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+/* ============================================================
+   SPLASH — "Add to Home Screen" guide
+   Shows on first visit in a browser. Never shows once installed.
+   ============================================================ */
+const UA=navigator.userAgent;
+const isIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const isAndroid=/Android/.test(UA);
+const isStandalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const iosNotSafari=isIOS && /CriOS|FxiOS|EdgiOS|GSA\//.test(UA);
+let deferredPrompt=null;
+const SHARE_ICON=`<svg viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg>`;
+const PLUS_ICON=`<svg viewBox="0 0 24 24" style="stroke:#161616"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>`;
+const DOTS=`<b style="font-size:18px;line-height:0">⋮</b>`;
+const STEPS={
+  ios:[
+    iosNotSafari?`For the best result, open this page in <b>Safari</b> (copy the link, then paste it in Safari).`:`Make sure you're in <b>Safari</b>.`,
+    `Tap the <b>Share</b> button ${SHARE_ICON} — at the bottom of the screen (or top right on iPad). On newer iPhones you may need to tap <b>•••</b> first.`,
+    `Scroll down and tap <b>Add to Home Screen</b> ${PLUS_ICON}`,
+    `Tap <b>Add</b>. The <b>Summit 2027</b> icon is now on your home screen — open it from there.`,
+  ],
+  android:[
+    `Open this page in <b>Chrome</b>.`,
+    `Tap the <b>menu</b> ${DOTS} in the top-right corner.`,
+    `Tap <b>Add to Home screen</b> (or <b>Install app</b>).`,
+    `Tap <b>Add</b> / <b>Install</b>. Open the <b>Summit 2027</b> icon from your home screen.`,
+  ],
+};
+function setOS(os){
+  $("#ostabs").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.os===os));
+  $("#steps").innerHTML=STEPS[os].map(s=>`<li><div>${s}</div></li>`).join("");
+  $("#installBtn").style.display=(os==="android"&&deferredPrompt)?"block":"none";
+  $("#pointer").style.display=(os==="ios"&&isIOS&&!iosNotSafari&&window.innerWidth<700)?"block":"none";
+}
+$("#ostabs").querySelectorAll("button").forEach(b=>b.onclick=()=>setOS(b.dataset.os));
+function openSplash(force){
+  if(isStandalone && !force) return;
+  $("#splash").classList.add("on");
+  setOS(isAndroid?"android":"ios");
+}
+function closeSplash(){ $("#splash").classList.remove("on"); $("#pointer").style.display="none"; }
+$("#skipBtn").onclick=closeSplash;
+window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferredPrompt=e; if($("#splash").classList.contains("on")) setOS("android"); });
+$("#installBtn").onclick=async()=>{ if(!deferredPrompt)return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; closeSplash(); };
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+curDay=pickDefaultDay();
+renderDays(); renderAgenda(); renderHotel(); renderNotes(); loadRoster();
+const h=location.hash.slice(1); if(["agenda","people","notes","map","hotel"].includes(h)) show(h);
+// Show the home-screen guide every time the link is opened in a phone browser.
+// Never shows once they open it from the home-screen icon (standalone), or on desktop computers.
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+if(!isStandalone && !inFrame && (isIOS || isAndroid)) openSplash();
+setInterval(()=>{renderAgenda();},60000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ renderAgenda(); loadRoster(); } });
+</script>
+</body>
+</html>

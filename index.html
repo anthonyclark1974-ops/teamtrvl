@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TeamTrvl — Everything your team needs, in one link</title>
-<meta name="description" content="TeamTrvl builds a private, phone-ready app for your team's season, trip or event: schedule, hotel, fields, food, contacts and packing list in one link.">
-<meta property="og:title" content="TeamTrvl — Everything your team needs, in one link">
+<title>TeamTrvl — Everything your group needs, in one link</title>
+<meta name="description" content="TeamTrvl builds private, phone-ready apps for sports teams, business events and trips: schedule, hotel, venues, contacts and bookings in one link.">
+<meta property="og:title" content="TeamTrvl — Everything your group needs, in one link">
 <meta property="og:description" content="A private, phone-ready app for your team's season, trip or event. You send the details, we build it.">
 <meta property="og:url" content="https://teamtrvl.com/">
 <meta property="og:type" content="website">
@@ -194,6 +194,26 @@
   @media (max-width:900px){.contact-grid{grid-template-columns:1fr}}
   @media (max-width:560px){form{grid-template-columns:1fr;padding:24px}}
 
+  /* Choose your app */
+  .paths{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:36px}
+  .path{display:flex;flex-direction:column;padding:28px;border-radius:20px;background:#fff;border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s}
+  .path:hover{transform:translateY(-3px);box-shadow:0 18px 36px -20px rgba(20,33,61,.45)}
+  .path .ic{width:52px;height:52px;border-radius:14px;background:var(--sky-soft);display:grid;place-items:center;font-size:1.6rem;margin-bottom:16px}
+  .path p{color:var(--muted);font-size:.97rem;margin-bottom:16px}
+  .path ul{list-style:none;display:grid;gap:6px;margin-bottom:20px;font-size:.92rem}
+  .path li::before{content:"✓ ";color:#1e8fc0;font-weight:800}
+  .path .foot-row{margin-top:auto;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:16px}
+  .path .from{font-weight:800;font-size:1.15rem}
+  .path .from small{font-weight:600;color:var(--muted);font-size:.85rem}
+  .path .go{font-weight:700;color:#1e8fc0;font-size:.95rem}
+  @media (max-width:900px){.paths{grid-template-columns:1fr}}
+  .price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px;align-items:stretch}
+  .price-grid .price-card{margin:0;max-width:none;padding:32px 26px;display:flex;flex-direction:column}
+  .price-grid .price-card .checks{max-width:none;margin:0 0 24px}
+  .price-grid .price-card .btn{margin-top:auto}
+  .price-grid .price{font-size:3rem}
+  .price-card.soft{border-color:var(--line)}
+  @media (max-width:900px){.price-grid{grid-template-columns:1fr;max-width:560px;margin-left:auto;margin-right:auto}}
   footer{background:#0e182d;color:#8f9bb3;padding:36px 0;font-size:.9rem}
   .foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
   .foot img{height:28px;width:auto}
@@ -206,9 +226,9 @@
   <div class="wrap nav">
     <a href="#top" aria-label="TeamTrvl home"><img src="logo.svg" alt="TeamTrvl"></a>
     <nav class="nav-links">
-      <a href="#demo">Live demo</a>
-      <a href="#how">How it works</a>
-      <a href="#inside">What's inside</a>
+      <a href="sports/">Sports teams</a>
+      <a href="events/">Business events</a>
+      <a href="trips/">Travel</a>
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
       <a href="#contact" class="btn btn-primary">Get started</a>
@@ -222,11 +242,11 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <span class="eyebrow">Apps for seasons, trips &amp; events</span>
-        <h1>Everything your team needs, <span>in one link.</span></h1>
-        <p class="lede">No more scrolling the group chat for the hotel address. Send us your schedule and details, and we'll build a private, phone-ready app your whole group can open with one tap.</p>
+        <span class="eyebrow">Apps for sports teams, events &amp; trips</span>
+        <h1>Everything your group needs, <span>in one link.</span></h1>
+        <p class="lede">A travel team's season, a company conference or a trip with friends. Send us your schedule and bookings, and we'll build a private, phone-ready app your whole group can open with one tap.</p>
         <div class="hero-ctas">
-          <a href="#contact" class="btn btn-primary">Tell us about your team</a>
+          <a href="#choose" class="btn btn-primary">Find your app</a>
           <a href="volleyball/" class="btn btn-ghost" target="_blank" rel="noopener">▶ Try the live demo</a>
         </div>
         <p class="hero-note">Nothing to download. Works on any phone.</p>
@@ -252,6 +272,38 @@
             <a href="volleyball/" target="_blank" rel="noopener">Open full screen →</a>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHOOSE YOUR APP -->
+  <section id="choose">
+    <div class="wrap">
+      <span class="eyebrow">Choose your app</span>
+      <h2>Built for how your group travels</h2>
+      <p class="lede">Every app is built for you from the details you already have. Pick the one that fits, then try the live sample.</p>
+      <div class="paths">
+        <a class="path" href="sports/">
+          <div class="ic">🏆</div>
+          <h3>Sports teams</h3>
+          <p>Travel teams and clubs, from the first tournament to the last.</p>
+          <ul><li>Season schedule &amp; fields</li><li>Hotel blocks</li><li>Game day checklists</li></ul>
+          <div class="foot-row"><span class="from">$249 <small>/ season</small></span><span class="go">See sports →</span></div>
+        </a>
+        <a class="path" href="events/">
+          <div class="ic">🎤</div>
+          <h3>Business events</h3>
+          <p>Conferences, annual meetings, sales kickoffs and offsites.</p>
+          <ul><li>Agenda &amp; speakers</li><li>Attendee list &amp; sponsors</li><li>Venue map &amp; wifi</li></ul>
+          <div class="foot-row"><span class="from">$499 <small>/ event</small></span><span class="go">See events →</span></div>
+        </a>
+        <a class="path" href="trips/">
+          <div class="ic">✈️</div>
+          <h3>Travel itineraries</h3>
+          <p>Family vacations, friends' trips, school groups and getaways.</p>
+          <ul><li>Day-by-day itinerary</li><li>Every confirmation number</li><li>Flights, lodging &amp; packing</li></ul>
+          <div class="foot-row"><span class="from">$249 <small>/ trip</small></span><span class="go">See travel →</span></div>
+        </a>
       </div>
     </div>
   </section>
@@ -306,12 +358,12 @@
         <div class="step">
           <div class="step-num">1</div>
           <h3>Tell us about your team</h3>
-          <p>Fill out the short form below. We'll follow up to confirm the details and send you a private link for your schedule, hotel info and anything else you have.</p>
+          <p>Fill out the short form below. We'll follow up to confirm the details and send you a private link to upload your schedule, bookings and anything else you have.</p>
         </div>
         <div class="step">
           <div class="step-num">2</div>
           <h3>We build your app</h3>
-          <p>We turn it into a clean app in your team colors, with the schedule, maps, contacts and packing list ready to go.</p>
+          <p>We turn it into a clean app in your colors, with the schedule, places, contacts and checklists ready to go.</p>
         </div>
         <div class="step">
           <div class="step-num">3</div>
@@ -338,19 +390,6 @@
     </div>
   </section>
 
-  <!-- WHO IT'S FOR -->
-  <section>
-    <div class="wrap">
-      <span class="eyebrow">Who it's for</span>
-      <h2>If your group travels together, it's a team.</h2>
-      <div class="who">
-        <div><h3>Travel sports</h3><p>Tournament weekends, showcases and season travel for clubs and select teams.</p></div>
-        <div><h3>School groups</h3><p>Band, choir, debate and class trips, with the chaperone details in everyone's pocket.</p></div>
-        <div><h3>Corporate events</h3><p>Offsites, sales trips and conferences, all the logistics without another email thread.</p></div>
-        <div><h3>Family &amp; social</h3><p>Reunions, destination weddings and group getaways.</p></div>
-      </div>
-    </div>
-  </section>
 
   <!-- PRIVACY -->
   <section id="privacy" class="alt">
@@ -374,21 +413,44 @@
     <div class="wrap">
       <div class="pricing-head">
         <span class="eyebrow">Pricing</span>
-        <h2>One price for the whole season</h2>
-        <p class="lede">No per-person fees and no per-trip charges. Everyone on your team gets the app.</p>
+        <h2>One price, everyone included</h2>
+        <p class="lede">No per-person fees. Everyone in your group gets the app, and updates are included.</p>
       </div>
-      <div class="price-card">
-        <span class="price-tag">Introductory price</span>
-        <h3>Season Pass</h3>
-        <div class="price">$249 <small>/ season</small></div>
-        <p class="price-sub">One team, one season of travel and events</p>
-        <ul class="checks">
-          <li><span><strong>Unlimited users.</strong> Share it with every player's family, coaches and chaperones.</span></li>
-          <li><span><strong>Every trip and event</strong> in your season, in one app.</span></li>
-          <li><span><strong>Updates included</strong> whenever the schedule or plans change.</span></li>
-          <li><span><strong>Your colors and logo,</strong> optional passcode protection and add-to-calendar.</span></li>
-        </ul>
-        <a href="#contact" class="btn btn-primary" style="width:100%">Claim the introductory price</a>
+      <div class="price-grid">
+        <div class="price-card soft">
+          <h3>Season Pass</h3>
+          <div class="price">$249 <small>/ season</small></div>
+          <p class="price-sub">Sports teams · one season, up to six months</p>
+          <ul class="checks">
+            <li><span><strong>Unlimited users</strong> for every family, coach and chaperone.</span></li>
+            <li><span><strong>Every tournament and trip</strong> in your season.</span></li>
+            <li><span><strong>Updates included</strong> whenever plans change.</span></li>
+          </ul>
+          <a href="sports/" class="btn btn-ghost" style="width:100%">See sports teams</a>
+        </div>
+        <div class="price-card">
+          <span class="price-tag">Introductory prices</span>
+          <h3>Event Pass</h3>
+          <div class="price">$499 <small>/ event</small></div>
+          <p class="price-sub">Conferences, meetings &amp; offsites</p>
+          <ul class="checks">
+            <li><span><strong>Unlimited attendees,</strong> speakers, sponsors and staff.</span></li>
+            <li><span><strong>Agenda, attendee list, sponsors,</strong> venue map and wifi.</span></li>
+            <li><span><strong>Updates included</strong> before and during the event.</span></li>
+          </ul>
+          <a href="events/" class="btn btn-primary" style="width:100%">See business events</a>
+        </div>
+        <div class="price-card soft">
+          <h3>Trip Pass</h3>
+          <div class="price">$249 <small>/ trip</small></div>
+          <p class="price-sub">Group trips, family travel &amp; getaways</p>
+          <ul class="checks">
+            <li><span><strong>Unlimited travelers</strong> on one trip.</span></li>
+            <li><span><strong>Every flight, stay and reservation</strong> day by day.</span></li>
+            <li><span><strong>Updates included</strong> until you're home.</span></li>
+          </ul>
+          <a href="trips/" class="btn btn-ghost" style="width:100%">See travel itineraries</a>
+        </div>
       </div>
     </div>
   </section>
@@ -404,8 +466,8 @@
         <details><summary>How long does it take?</summary><p>Most apps are ready within a few business days of receiving your details. Tell us your travel date when you reach out, and we'll let you know if your timeline works.</p></details>
         <details><summary>What if the schedule changes?</summary><p>Send us the change and we'll update the app. The link stays the same, so everyone sees the new version the next time they open it.</p></details>
         <details><summary>Can it match our team colors and logo?</summary><p>Yes. Every app is branded with your colors, name and logo.</p></details>
-        <details><summary>How much does it cost?</summary><p>Our introductory Season Pass is $249 for one team's full season, with unlimited users and updates included. There are no per-person or per-trip fees.</p></details>
-        <details><summary>What counts as a season?</summary><p>One team's season of play or event schedule, up to six months. If your group has a different setup, like a one-off trip or several teams, tell us and we'll work it out.</p></details>
+        <details><summary>How much does it cost?</summary><p>Introductory prices: $249 for a sports team's season, $499 for a business event and $249 for a trip. All include unlimited users and updates, with no per-person fees.</p></details>
+        <details><summary>What counts as a season?</summary><p>One team's season of play, up to six months. If your group has a different setup, like several teams or a series of events, tell us and we'll work it out.</p></details>
       </div>
     </div>
   </section>
@@ -415,7 +477,7 @@
     <div class="wrap contact-grid">
       <div>
         <span class="eyebrow" style="color:var(--sky)">Get started</span>
-        <h2>Tell us about your team</h2>
+        <h2>Tell us about your group</h2>
         <p class="lede">A few details are all we need to start. We'll reply within one business day with next steps.</p>
         <div class="contact-points">
           <span>Prefer email? <a href="mailto:tony@teamtrvl.com">tony@teamtrvl.com</a></span>
@@ -426,22 +488,22 @@
         <div><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required></div>
         <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
         <div><label for="phone">Phone <span class="opt">(optional)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
-        <div><label for="org">Team or group name</label><input id="org" name="org" required></div>
+        <div><label for="org">Team, event or group name</label><input id="org" name="org" required></div>
         <div>
           <label for="type">Type of group</label>
           <select id="type" name="type" required>
             <option value="">Choose one</option>
-            <option>Travel sports</option>
+            <option>Sports team</option>
+            <option>Business event</option>
+            <option>Travel itinerary</option>
             <option>School group</option>
-            <option>Corporate event</option>
-            <option>Family or social</option>
             <option>Other</option>
           </select>
         </div>
         <div><label for="dates">Dates</label><input id="dates" name="dates" placeholder="e.g. Mar 14–16, or spring season" required></div>
         <div><label for="size">Group size <span class="opt">(approx.)</span></label><input id="size" name="size" inputmode="numeric" placeholder="e.g. 30"></div>
         <div><label for="where">Where</label><input id="where" name="where" placeholder="City, state"></div>
-        <div class="full"><label for="msg">Anything else? <span class="opt">(optional)</span></label><textarea id="msg" name="msg" placeholder="Multiple events, a full season, special requests…"></textarea></div>
+        <div class="full"><label for="msg">Anything else? <span class="opt">(optional)</span></label><textarea id="msg" name="msg" placeholder="Multiple teams or events, a full season, special requests…"></textarea></div>
         <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
         <div class="form-msg" id="formMsg" role="status"></div>
         <div class="full"><button class="btn btn-primary" type="submit" id="submitBtn" style="width:100%">Send my details</button></div>
@@ -455,7 +517,7 @@
 <footer>
   <div class="wrap foot">
     <img src="logo-white.svg" alt="TeamTrvl">
-    <span>© <span id="yr">2026</span> TeamTrvl · <a href="privacy/">Privacy</a> · <a href="mailto:tony@teamtrvl.com">tony@teamtrvl.com</a></span>
+    <span>© <span id="yr">2026</span> TeamTrvl · <a href="sports/">Sports</a> · <a href="events/">Events</a> · <a href="trips/">Travel</a> · <a href="privacy/">Privacy</a> · <a href="mailto:tony@teamtrvl.com">tony@teamtrvl.com</a></span>
   </div>
 </footer>
 
@@ -473,6 +535,9 @@ const demoWrap = document.querySelector('.phone-wrap');
 const markUsed = () => demoWrap.classList.add('used');
 demoWrap.addEventListener('touchstart', markUsed, {passive:true});
 window.addEventListener('blur', () => { if (document.activeElement && document.activeElement.tagName === 'IFRAME') markUsed(); });
+// Preselect the group type when arriving from a section page (?type=…)
+const preType = new URLSearchParams(location.search).get('type');
+if (preType) { const sel = document.getElementById('type'); if ([...sel.options].some(o => o.value === preType)) sel.value = preType; }
 const loadedAt = Date.now();
 const form = document.getElementById('inquiry');
 const msg = document.getElementById('formMsg');

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64" width="300" height="64">
+  <circle cx="32" cy="40" r="18" fill="#E89B2D"/>
+  <rect x="6" y="40" width="52" height="24" fill="#f4f1ea"/>
+  <path d="M8 44h48M14 51h36M20 58h24" stroke="#1F3A5F" stroke-width="4" stroke-linecap="round"/>
+  <path d="M32 10v8M14 18l5 5M50 18l-5 5" stroke="#C8406A" stroke-width="3.5" stroke-linecap="round"/>
+  <text x="70" y="34" font-family="Georgia,'Times New Roman',serif" font-size="27" font-weight="700" fill="#161616">Horizon Summit</text>
+  <text x="71" y="54" font-family="Helvetica,Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="3.2" fill="#6b6760">2027 · SAMPLE EVENT</text>
+</svg>

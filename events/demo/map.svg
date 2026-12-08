@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" font-family="Helvetica,Arial,sans-serif">
+  <rect width="900" height="640" fill="#f7f5ef"/>
+  <rect x="0" y="560" width="900" height="80" fill="#e9d8ae"/><text x="450" y="608" text-anchor="middle" font-size="22" font-weight="700" fill="#8a6d2f" letter-spacing="6">BEACH · GULF OF MEXICO</text>
+  <rect x="40" y="40" width="820" height="480" rx="14" fill="#fff" stroke="#1F3A5F" stroke-width="4"/>
+  <g stroke="#1F3A5F" stroke-width="3">
+    <rect x="70" y="70" width="300" height="200" rx="8" fill="#fbe3ea"/>
+    <rect x="390" y="70" width="210" height="200" rx="8" fill="#fdf0d9"/>
+    <rect x="620" y="70" width="210" height="200" rx="8" fill="#e2f4f3"/>
+    <rect x="70" y="300" width="300" height="190" rx="8" fill="#e8ecf4"/>
+    <rect x="390" y="300" width="210" height="90" rx="8" fill="#efeaf6"/>
+    <rect x="390" y="400" width="210" height="90" rx="8" fill="#efeaf6"/>
+    <rect x="620" y="300" width="210" height="190" rx="8" fill="#e5f2e1"/>
+  </g>
+  <g text-anchor="middle" fill="#161616">
+    <text x="220" y="165" font-size="28" font-weight="700">Palm Room</text><text x="220" y="195" font-size="16" fill="#555">General sessions</text>
+    <text x="495" y="165" font-size="26" font-weight="700">Gulf Room</text><text x="495" y="195" font-size="16" fill="#555">Meals · Registration</text>
+    <text x="725" y="165" font-size="26" font-weight="700">Coastal Room</text><text x="725" y="195" font-size="16" fill="#555">Receptions · Breakfast</text>
+    <text x="220" y="390" font-size="28" font-weight="700">Lobby</text><text x="220" y="420" font-size="16" fill="#555">Check-in · Excursion meet-up</text>
+    <text x="495" y="345" font-size="20" font-weight="700">Coquina Room</text><text x="495" y="370" font-size="14" fill="#555">3rd floor</text>
+    <text x="495" y="445" font-size="20" font-weight="700">Sundial Room</text><text x="495" y="470" font-size="14" fill="#555">4th floor</text>
+    <text x="725" y="390" font-size="26" font-weight="700">Event Lawn</text><text x="725" y="420" font-size="16" fill="#555">Sunset dinner</text>
+  </g>
+  <text x="450" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#6b6760" letter-spacing="3">SAMPLE MEETING SPACE MAP · NOT TO SCALE</text>
+</svg>
