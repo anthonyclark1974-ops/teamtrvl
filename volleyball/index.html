@@ -435,7 +435,7 @@ $("#reset").addEventListener("click",()=>{saved={};save();document.querySelector
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!sh.hidden)close()});
  const again=$("#inst-again");if(again){if(standalone)again.parentElement.hidden=true;else again.addEventListener("click",open)}
  let seen=false;try{seen=localStorage.getItem("sample-vb-install-seen")==="1"}catch(e){}
- if(!standalone&&!seen)setTimeout(open,600);}
+ if(!standalone&&!seen&&window.self===window.top)setTimeout(open,600);}
 
 /* copy codes */
 const toast=$("#toast");let tt;
