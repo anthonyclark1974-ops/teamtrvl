@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f5257">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Thunder VB">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" href="logo.svg">
+<title>Thunder 18 Navy · Sample TeamTrvl App</title>
+<meta name="claude:search" content="A sample TeamTrvl app: a club volleyball team's season travel guide styled as a stack of boarding passes, with one tab per tournament. Each tournament tab has venue, hotel and flight details plus pool play scores the team enters after each match, with standings that work out tiebreakers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical team travel guide for parents, glanceable on a phone in an airport line
+   IDEA: a stack of boarding passes, one tab per tournament
+   PICTURE: big "next trip" pass with countdown; each tab opens on a pass for that trip
+   COLOUR/TYPE: court teal field, warm white, coral accent; Barlow Condensed + Inter
+   LAYOUT: hero + sticky tabs; Overview tab (countdown, deadlines, packing); one tab per tournament */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f4ef,#0c1719);--card:light-dark(#ffffff,#13262a);--ink:light-dark(#142326,#eef3f2);
+--mute:light-dark(#5b6b6d,#9db1b2);--line:light-dark(#e2ddd3,#24393d);--teal:light-dark(#0f5257,#7fd1cc);
+--court:#0f5257;--coral:#ff6b4a;--warn:light-dark(#fff1e8,#3a2119);--warnink:light-dark(#8a3416,#ffb59e);--ok:light-dark(#e6f4ee,#14302a);--okink:light-dark(#1d6b4a,#8fdcb8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Impact,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:32px;margin-bottom:14px}h3{font-size:26px}
+a{color:inherit}
+.wrap{max-width:1100px;margin:0 auto}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}
+.hero{background:var(--court);color:#fff;padding-bottom:0}
+.hero .brand{display:flex;align-items:center;gap:clamp(14px,3vw,24px);padding-bottom:18px}.hero .logo{width:clamp(64px,12vw,96px);height:auto;flex:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}.hero h1{margin-bottom:0}
+.hero .kicker{font-weight:600;opacity:.8;font-size:15px}
+.hero h1{font-size:clamp(36px,6vw,54px);margin:4px 0 0}
+.tabs{position:sticky;top:0;z-index:5;background:var(--court);padding:0 max(5vw,16px)}
+.tabs .row{max-width:1100px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 0;scroll-snap-type:x proximity}
+.tabs a{flex:none;scroll-snap-align:start;text-decoration:none;color:#fff;font:600 15px Inter,sans-serif;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.12);min-height:44px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tabs a small{font-weight:500;opacity:.75;font-size:13px}
+.tabs a:hover{background:rgba(255,255,255,.22)}
+.tabs a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.tabs a[aria-selected=true]{background:#fff;color:var(--court)}
+.view[hidden]{display:none}
+.pass{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);background:#fff;color:#142326;border-radius:18px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.18);margin-bottom:22px}
+.pass .main{padding:22px 24px}
+.pass .stub{background:var(--coral);color:#fff;padding:22px 24px;display:flex;flex-direction:column;justify-content:center;border-left:3px dashed rgba(255,255,255,.7)}
+.stub .big{font-size:clamp(60px,10vw,92px)}
+.stub small{font-size:16px;font-weight:600}
+.pass .lbl{color:#5b6b6d}
+.route{display:flex;align-items:center;gap:12px;margin:12px 0}
+.route .code{font-family:"Barlow Condensed";font-size:38px;font-weight:800}
+.route .line{flex:1;height:2px;background:repeating-linear-gradient(90deg,#0f5257 0 8px,transparent 8px 14px)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px 18px;margin-top:10px}
+.kv span{display:block;font-size:13px;color:var(--mute)}
+.pass .kv span{color:#5b6b6d}
+.kv b{font-weight:600}
+.lbl{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.card h3{margin-bottom:8px}
+.card.wide{grid-column:1/-1}
+.leg{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:4px 10px;margin:10px 0}
+.leg .t{font-family:"Barlow Condensed";font-size:24px;font-weight:700;white-space:nowrap}
+.leg p{margin:0;font-size:15px}.leg small{color:var(--mute)}
+.conf{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 8px;white-space:nowrap;cursor:pointer}
+.conf:focus-visible{outline:2px solid var(--coral)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;font:600 15px Inter,sans-serif;text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+.btn.pri{background:var(--court);border-color:var(--court);color:#fff}
+.btn:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.btn svg{width:18px;height:18px;flex:none}
+.div{display:inline-block;font:700 18px "Barlow Condensed";background:var(--coral);color:#fff;border-radius:8px;padding:2px 10px;margin-left:6px;vertical-align:2px}
+.flag{padding:12px 14px;border-radius:12px;background:var(--warn);color:var(--warnink);font-size:15px;margin-bottom:10px}
+.flag b{display:block}
+.note{padding:10px 14px;border-radius:12px;background:var(--ok);color:var(--okink);font-size:15px;margin-bottom:10px}
+.fine{font-size:14px;color:var(--mute);margin:10px 0 0}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:28px}
+.stop{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;display:block}
+.stop .big{font-size:28px;color:var(--teal)}
+.stop small{color:var(--mute);font-size:14px}
+.stop.done{opacity:.55}.stop.next{box-shadow:inset 0 0 0 2px var(--coral)}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.soon{color:var(--coral);font-weight:600}
+.fl{display:block;margin:10px 0}.fl span{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}.fl input{width:100%;font:16px Inter,sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.fl input:focus-visible{outline:2px solid var(--coral);border-color:transparent}
+.pack{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 20px}
+.pack label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.pack input{width:22px;height:22px;accent-color:var(--court)}
+.pack input:checked+span{text-decoration:line-through;color:var(--mute)}
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,20,22,.55);padding:12px}
+.sheet[hidden]{display:none}
+.sheet .box{background:var(--card);color:var(--ink);width:100%;max-width:520px;border-radius:20px;padding:22px 22px 18px;box-shadow:0 20px 50px rgba(0,0,0,.35);max-height:90vh;overflow:auto}
+.sheet .top{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.sheet .top img{width:56px;height:56px;flex:none}
+.sheet h3{font-size:28px}
+.sheet ol{margin:8px 0 0;padding-left:22px}.sheet li{margin:6px 0}
+.sheet .alt{margin-top:12px;font-size:14px;color:var(--mute)}
+.sheet .alt button{background:none;border:0;color:var(--teal);font:600 14px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
+.sheet .tip{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--ok);color:var(--okink);font-size:14px}
+.sheet .row{display:flex;justify-content:flex-end;margin-top:14px}
+.share{display:inline-block;width:18px;height:18px;vertical-align:-3px}
+.linkbtn{background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+footer{color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:760px){.strip{grid-template-columns:repeat(6,minmax(140px,1fr));overflow-x:auto}}
+@media(max-width:640px){.pass{grid-template-columns:1fr}.pass .stub{border-left:0;border-top:3px dashed rgba(255,255,255,.7)}.grid{grid-template-columns:1fr}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 14px 3px 8.5em}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-7.5em;color:var(--mute);font-size:13px}}
+.schead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.recchip{font:700 18px "Barlow Condensed";background:var(--coral);color:#fff;border-radius:8px;padding:2px 10px}
+.sstat{margin-top:4px}.sstat.slow,.sstat.error{color:var(--warnink)}
+.sub{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 8px;flex-wrap:wrap}
+.sub h4{font:700 22px "Barlow Condensed";margin:0}.sub h4 small{font:500 14px Inter,sans-serif;color:var(--mute)}
+.sub .btn{min-height:40px;padding:8px 14px;font-size:14px}
+.empty{color:var(--mute);margin:0 0 10px}
+.mlist{display:grid;gap:6px}
+.mrow{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;width:100%;min-height:52px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:15px Inter,sans-serif;cursor:pointer}
+.mrow:disabled{cursor:default}.mrow:not(:disabled):hover{border-color:var(--teal)}.mrow:focus-visible,.mt:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.mrow.ours,.mt.ours{border-color:var(--teal);box-shadow:inset 3px 0 0 var(--teal)}
+.mrow .mn{font:700 18px "Barlow Condensed";color:var(--mute);white-space:nowrap}
+.mrow i{font-style:normal;color:var(--mute);font-size:13px}.mrow small{display:block;color:var(--mute);font-size:13px}
+.mrow .w,.tm.w{font-weight:700}.mrow .res b{font:700 22px "Barlow Condensed";white-space:nowrap}
+.us{color:var(--teal);font-weight:600}.mute{color:var(--mute)}
+.lv{font-style:normal;font-weight:600;font-size:13px;color:#fff;background:var(--coral);border-radius:999px;padding:2px 9px}
+table.std{margin-top:12px;font-size:15px}.std td,.std th{padding:8px 10px}.std .r{text-align:right;white-space:nowrap}.std tr.ours td{background:var(--ok);color:var(--okink);font-weight:600}
+.bk{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(190px,1fr);gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px}
+.rd{display:flex;flex-direction:column;justify-content:space-around;gap:10px;scroll-snap-align:start}
+.rd>.lbl{margin:0}
+.mt{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:6px 12px 8px;font:15px Inter,sans-serif;cursor:pointer}
+.mt:disabled{cursor:default}.mt:not(:disabled):hover{border-color:var(--teal)}
+.tm{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line)}.tm+.tm{border-bottom:0}
+.tm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tm b{font-family:"Barlow Condensed";font-size:20px;line-height:1}
+.tm.w span::after{content:" ✓";color:var(--coral)}
+.mt small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+#scf h3{margin-bottom:12px}
+.sgrid{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:center}
+.sgrid b{font-size:14px;overflow-wrap:anywhere}.sgrid .lbl{margin:0;white-space:nowrap}
+#scf input[type=number],#scf input[type=text],#scf select{width:100%;font:16px Inter,sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#scf input:focus-visible,#scf select:focus-visible{outline:2px solid var(--coral);border-color:transparent}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:8px;cursor:pointer}.chk input{width:22px;height:22px;accent-color:var(--court)}
+.pair{display:grid;grid-template-columns:4.6em minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin:8px 0}.pair .lbl{margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#scf .row{gap:8px;flex-wrap:wrap}
+.stop .rec{display:block;color:var(--coral);font-weight:600;font-size:13px}
+@media(max-width:640px){.pair{grid-template-columns:1fr 1fr}.pair .lbl{grid-column:1/-1}.mrow{grid-template-columns:minmax(0,1fr) auto}.mrow .mn{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').querySelector('thead tr')?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="hero band"><div class="wrap">
+  <div class="brand"><img class="logo" src="logo.svg" alt="Thunder Volleyball logo" width="96" height="96">
+  <div><div class="kicker">Sample app · 2027 club season</div>
+  <h1>Thunder 18 Navy tournament guide</h1></div></div>
+</div></div>
+<nav class="tabs" aria-label="Tournaments"><div class="row" id="tabs" role="tablist"></div></nav>
+
+<main>
+<section class="view band" id="v-overview" role="tabpanel">
+  <div class="wrap">
+    <div id="next"></div>
+    <h2>The season</h2>
+    <div class="strip" id="strip"></div>
+    <h2 style="margin-top:32px">Packing list</h2>
+    <div class="pack" id="pk"></div>
+    <p><button class="btn" id="reset" type="button">Clear checks for the next trip</button></p>
+    <p class="fine">Checks are saved on this device only.</p>
+    <p class="fine">Want this on your home screen? <button class="linkbtn" id="inst-again" type="button">Show me how</button></p>
+  </div>
+</section>
+<div id="tripViews"></div>
+</main>
+
+<footer class="band" style="padding-top:0"><div class="wrap"><b>This is a sample app built by TeamTrvl.</b> Thunder 18 Navy and the other team names are made up. The tournaments, venues and hotel blocks are real 2027 listings shown as an example. Want one for your team? Visit <a href="https://teamtrvl.com">teamtrvl.com</a>.<br><br>Dates, venues and links come from the tournament and USA Volleyball websites as of Nov 24, 2026. Check them again when schedules are posted. Hotel details are the team blocks. Flights you enter are saved on your phone only. Nobody else sees them. Scores entered on the shared team link are seen by everyone on the team.</div></footer>
+<div class="sheet" id="install" hidden role="dialog" aria-modal="true" aria-labelledby="inst-h">
+ <div class="box">
+  <div class="top"><img src="logo.svg" alt="" width="56" height="56"><div><h3 id="inst-h">Add this app to your phone</h3><div class="fine" style="margin:2px 0 0">It takes about 10 seconds and opens like a regular app.</div></div></div>
+  <div id="inst-ios"><b>iPhone</b><ol>
+   <li>Make sure you're in <b>Safari</b>.</li>
+   <li>Tap the <b>Share</b> button <svg class="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="share icon"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg> at the bottom of the screen.</li>
+   <li>Scroll down and tap <b>Add to Home Screen</b>, then tap <b>Add</b>.</li></ol></div>
+  <div id="inst-and"><b>Android</b><ol>
+   <li>Make sure you're in <b>Chrome</b>.</li>
+   <li>Tap the <b>⋮</b> menu in the top right.</li>
+   <li>Tap <b>Add to Home screen</b> or <b>Install app</b>, then tap <b>Add</b>.</li></ol></div>
+  <div class="alt" id="inst-alt"></div>
+  <div class="tip">Add it to your home screen <b>before</b> typing in your flights. On iPhone, the home-screen app keeps its own copy of what you enter.</div>
+  <div class="row"><button class="btn pri" id="inst-close" type="button">Got it</button></div>
+ </div>
+</div>
+<div class="sheet" id="sc" hidden role="dialog" aria-modal="true" aria-labelledby="sc-h"><div class="box"><form id="scf" novalidate></form></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const T=[
+{id:"sleigh",short:"Sleigh Ride",name:"Santa's Sleigh Ride 17-18 & Under",city:"Farmers Branch, TX",div:"17-18s",play:"Sat Dec 12",start:"2026-12-12T15:00",end:"2026-12-12T22:00",local:true,
+ site:{label:"Tournament results site",url:"https://results.vstarvolleyball.com/"},site2:{label:"Tiebreaker rules (PDF)",url:"https://www.dropbox.com/scl/fi/a2yp9n5tnh9c3o9cnoyyj/Tiebreaker-no-sets.pdf?rlkey=ni3lfjz07zsaljtzyjkm6bsfl&e=1&dl=0"},
+ travel:{mode:"local"},codes:["Pool 2","Ct 9"],
+ venues:[{name:"RYSE Energy MultiSport StarCenter",addr:"2400 Pike St, Farmers Branch, TX 75234",mapUrl:"https://share.google/LMVxapO7fvGWvsq65",tag:"Pool 2 on Court 9 · pool play starts 3:00 PM"}],
+ pools:[{name:"Pool 1",court:"Court 8",time:"3:00 PM",teams:["Sample Club 18 Red","Sample Club 17 Gold","Sample Club 17 White"]},
+  {name:"Pool 2",court:"Court 9",time:"3:00 PM",teams:["Thunder 18 Navy","Sample Club 18 Black","Sample Club 17 Green","Sample Club 17 Blue"],ours:true}],
+ notes:["Thunder 18 Navy is team 1 in Pool 2. We play matches 1, 3 and 6 and ref matches 2 and 4.","Local one-day event, so no hotel or flights. Bracket assignments come after pool play."]},
+{id:"austin",short:"Austin",name:"adidas Lone Star Classic 18s National Qualifier",city:"Round Rock, TX",div:"18 USA",play:"Sat Jan 16 – Mon Jan 18",start:"2027-01-16T08:00",end:"2027-01-18T20:00",
+ site:{label:"Lone Star Classic website",url:"https://asc.events/lonestarclassic/"},site2:{label:"Event page (OTTO Event)",url:"https://ottoevent.ai/event/260057"},
+ travel:{mode:"drive",text:"About a 3-hour drive from DFW down I-35. Flying in? Use Austin-Bergstrom (AUS).",from:"Dallas/Fort Worth, TX"},
+ venues:[{name:"Round Rock Sports Center",addr:"2400 Chisholm Trail Rd, Round Rock, TX 78681",tag:"Main location"},{name:"Second location",addr:"1420 Toro Grande Blvd, Ste 106",tag:"Second location · name and city not listed"}],
+ hotel:{name:"Kalahari Resorts & Conventions",addr:"3001 Kalahari Blvd, Round Rock, TX 78665",dates:"Fri Jan 15 → Mon Jan 18 · 3 nights",room:"Queen/Queen with sofa sleeper",rate:"$209/night + $12 booking fee",book:"ITS / EM2 Housing · 800-603-0917"},
+ notes:["Play is split between two sites. Check the schedule for which site the team is at each day. The event page lists the second site only by street address."]},
+{id:"nola",short:"New Orleans",name:"NIKE Music City Volleyball Championships",city:"New Orleans, LA",div:"18 USA",play:"Fri Jan 29 – Sun Jan 31",start:"2027-01-29T08:00",end:"2027-01-31T20:00",
+ site:{label:"Music City Volleyball",url:"https://www.musiccityvb.com/"},site2:{label:"USA Volleyball event page",url:"https://usavolleyball.org/event/2027-music-city-girls-national-qualifier/"},
+ travel:{mode:"fly",airport:"New Orleans (MSY)",from:"Louis Armstrong New Orleans International Airport"},
+ venues:[{name:"Ernest N. Morial Convention Center",addr:"900 Convention Center Blvd, New Orleans, LA 70130"}],
+ hotel:{name:"Kimpton Hotel Fontenot",addr:"501 Tchoupitoulas St, New Orleans, LA 70130",dates:"Thu Jan 28 → Sun Jan 31 · 3-night minimum",room:"Two beds",rate:"$309/night + tax",book:"THS · (908) 979-0928"},
+ notes:["Play starts Friday, so plan to arrive Thursday night or early Friday."]},
+{id:"kc",short:"Kansas City",name:"Triple Crown Volleyball NIT 2027",city:"Kansas City, MO",div:"18U",play:"Sat Feb 13 – Mon Feb 15",start:"2027-02-12T08:00",end:"2027-02-15T17:00",
+ site:{label:"Triple Crown NIT",url:"https://www.tcvolleyballnit.com/"},site2:{label:"Convention center event page",url:"https://kcconvention.com/event/triple-crown-volleyball-nit-2027/"},
+ travel:{mode:"fly",airport:"Kansas City (MCI)",from:"Kansas City International Airport"},
+ venues:[{name:"Bartle Hall, Kansas City Convention Center",addr:"301 W 13th St, Kansas City, MO 64105"}],
+ hotel:{name:"Hotel Phillips Kansas City (Curio Collection by Hilton)",addr:"106 W 12th St, Kansas City, MO 64105",dates:"Fri Feb 12 → Mon Feb 15 · 3-night minimum",room:"2 queen beds",rate:"$246/night + tax",book:"EventConnect",extra:"Valet parking only, $34/night. About 0.4 miles from Bartle Hall."},
+ notes:["College camps are Friday Feb 12. Tournament play runs Sat Feb 13 – Mon Feb 15 and ends at 5 PM Monday, so plan on a Monday night stay and a Tuesday flight home."]},
+{id:"boston",short:"Boston",name:"NIKE Boston National Qualifier, Weekend 2",city:"Boston, MA",div:"18 USA",play:"Fri Feb 26 – Sun Feb 28",start:"2027-02-26T08:00",end:"2027-02-28T20:00",
+ site:{label:"NIKE Boston National Qualifier",url:"https://jvctournaments.com/Boston_National_Q"},site2:{label:"Waves, schedule & admission",url:"https://jvctournaments.com/nike-boston-national-q-waves-schedule-admission/"},
+ travel:{mode:"fly",airport:"Boston (BOS)",from:"Boston Logan International Airport"},
+ venues:[{name:"Menino Convention & Exhibition Center",addr:"415 Summer St, Boston, MA 02210"}],
+ hotel:{name:"Hyatt Regency Boston/Cambridge",addr:"575 Memorial Dr, Cambridge, MA 02139",dates:"Thu Feb 25 → Sun Feb 28 · 3-night minimum",room:"Two beds",rate:"$219/night + tax",book:"THS · (908) 979-0928",extra:"Across the river in Cambridge, so plan a drive or ride to the venue."},
+ notes:["Spectators need the team code from the club director to buy admission (daily or tournament pass).","Play starts Friday, so plan to arrive Thursday."]},
+{id:"msp",short:"Minneapolis",name:"USA Volleyball Girls 18s Junior National Championship",city:"Minneapolis, MN",div:"18 USA",play:"Fri May 7 – Sun May 9",start:"2027-05-07T08:00",end:"2027-05-09T20:00",
+ site:{label:"USA Volleyball event page",url:"https://usavolleyball.org/event/2027-usa-volleyball-girls-18s-junior-national-championship/"},
+ travel:{mode:"fly",airport:"Minneapolis–St. Paul (MSP)",from:"Minneapolis-Saint Paul International Airport"},
+ venues:[{name:"Minneapolis Convention Center",addr:"1301 2nd Ave S, Minneapolis, MN 55403",tag:"Expected"}],
+ hotel:{name:"Hilton Garden Inn Minneapolis Downtown",addr:"1101 4th Ave S, Minneapolis, MN 55404",dates:"Thu May 6 → Sun May 9 · 3 nights",room:"Two queen beds",rate:"About $252/night incl. tax",book:"Team Travel Source (TTS) · (502) 354-9103"},
+ notes:["USA Volleyball hasn't posted the venue yet. The Minneapolis Convention Center is the likely site because USA Volleyball uses it for its Minneapolis events."]}
+];
+const PACK=["Uniforms: both jerseys + spandex","Knee pads","Court shoes (carry-on, never checked)","Warm-ups and team backpack","Ankle braces and tape","Water bottle and snacks","Phone chargers and battery pack","Photo ID for adults","Seat cushions (check venue rules on chairs)","Ibuprofen, band-aids, ice packs","Team code for spectator admission","Hotel and flight confirmation numbers"];
+
+const $=s=>document.querySelector(s);
+const byId=Object.fromEntries(T.map(t=>[t.id,t]));
+const now=new Date();
+const days=d=>Math.ceil((new Date(d)-now)/864e5);
+const q=encodeURIComponent;
+const map=a=>"https://www.google.com/maps/search/?api=1&query="+q(a);
+const dir=(o,d)=>"https://www.google.com/maps/dir/?api=1&origin="+q(o)+"&destination="+q(d);
+const pin='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const ext='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>';
+const conf=c=>`<button class="conf" type="button" data-c="${c}" aria-label="Copy ${c}">${c}</button>`;
+const next=T.find(t=>new Date(t.end)>now);
+
+/* tabs */
+const tabs=[{id:"overview",label:"Overview"}].concat(T.map(t=>({id:t.id,label:t.short,sub:t.play.split(" – ")[0].replace(/^\w+ /,"")})));
+$("#tabs").innerHTML=tabs.map(t=>`<a href="#${t.id}" role="tab" id="tab-${t.id}" aria-controls="v-${t.id}">${t.label}${t.sub?` <small>${t.sub}</small>`:""}</a>`).join("");
+
+/* overview */
+const passHTML=(t,label)=>{
+  const d=days(t.start),live=d<=0&&new Date(t.end)>now,past=new Date(t.end)<now;
+  const codes=t.codes||(t.travel.mode==="drive"?["DFW","Round Rock"]:["DFW",t.travel.airport.match(/\((\w+)\)/)[1]]);
+  return `<div class="pass"><div class="main"><div class="lbl">${label}</div><h3>${t.name}</h3>
+  <div class="route"><span class="code">${codes[0]}</span><span class="line"></span><span class="code">${codes[1]}</span></div>
+  <div class="kv"><div><span>Play</span><b>${t.play}</b></div><div><span>Venue</span><b>${t.venues[0].name}</b></div><div><span>Division</span><b>${t.div}</b></div></div>
+  </div><div class="stub"><div class="big">${past?"Done":live?"Now":d}</div><small>${past?"Event complete":live?"Event in progress":d===1?"day to go":"days to go"}</small></div></div>`};
+if(next)$("#next").innerHTML=`<a href="#${next.id}" style="text-decoration:none;display:block">${passHTML(next,"Next tournament · "+next.city)}</a>`;
+$("#strip").innerHTML=T.map(t=>`<a class="stop ${new Date(t.end)<now?"done":t===next?"next":""}" href="#${t.id}"><div class="big">${t.short}</div><small>${t.play}</small><small class="rec" id="rec-${t.id}"></small></a>`).join("");
+
+/* trip views */
+let fl={};try{fl=JSON.parse(localStorage.getItem("sample-vb-flights")||"{}")}catch(e){}
+const fld=(id,k,ph)=>`<label class="fl"><span>${ph}</span><input type="text" data-k="${id}.${k}" value="${(fl[id+"."+k]||"").replace(/"/g,"&quot;")}" placeholder="${ph==="Confirmation code"?"e.g. ABC123":ph.includes("Outbound")?"e.g. AA 1234 · Fri 9:30 AM":"e.g. AA 5678 · Mon 6:35 PM"}" autocomplete="off"></label>`;
+const scoreCard=t=>`<div class="card wide" id="sc-${t.id}"></div>`;
+$("#tripViews").innerHTML=T.map(t=>{
+ if(t.local)return `<section class="view band" id="v-${t.id}" role="tabpanel" hidden><div class="wrap">
+  ${passHTML(t,t.city)}
+  ${t.notes.map(n=>`<div class="note">${n}</div>`).join("")}
+  <div class="grid" style="margin-top:12px">
+   ${scoreCard(t)}
+   <div class="card"><h3>Tournament</h3><p style="margin:0">${t.name}<span class="div">${t.div}</span></p><p class="fine" style="margin-top:6px">Play ${t.play}</p>
+    <div class="btns"><a class="btn pri" href="${t.site.url}">${ext}${t.site.label}</a><a class="btn" href="${t.site2.url}">${ext}${t.site2.label}</a></div></div>
+   <div class="card"><h3>Venue</h3>${t.venues.map(v=>`${v.tag?`<div class="lbl">${v.tag}</div>`:""}<b>${v.name}</b><br><span style="color:var(--mute)">${v.addr}</span>
+    <div class="btns"><a class="btn pri" href="${v.mapUrl||map(v.name+", "+v.addr)}">${pin}Google Maps</a><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${q(v.addr)}">${arrow}Directions</a></div>`).join("")}</div>
+   <div class="card"><h3>Other pools</h3>${t.pools.filter(p=>!p.ours).map(p=>`<b>${p.name}</b> <span style="color:var(--mute)">· ${p.court} · ${p.time}</span><p style="margin:4px 0 0">${p.teams.join(", ")}</p>`).join("")}</div>
+  </div></div></section>`;
+ const tr=t.travel,h=t.hotel;
+ const travel=tr.mode==="drive"?`<p style="margin:0">${tr.text}</p><div class="btns"><a class="btn pri" href="${dir(tr.from,h.addr)}">${arrow}Directions to the hotel</a></div>`:
+  `<p style="margin:0 0 6px">Fly into <b>${tr.airport}</b>. Add your own flights below. They're saved on this phone only.</p>
+   ${fld(t.id,"out","Outbound flight")}${fld(t.id,"ret","Return flight")}${fld(t.id,"conf","Confirmation code")}
+   <div class="btns"><a class="btn" href="${dir(tr.from,h.addr)}">${arrow}Airport to hotel</a></div>`;
+ const venues=t.venues.map((v,i)=>`<div style="${i?"border-top:1px dashed var(--line);margin-top:14px;padding-top:14px":""}">
+   ${v.tag?`<div class="lbl">${v.tag}</div>`:""}<b>${v.name}</b><br><span style="color:var(--mute)">${v.addr}</span>
+   <div class="btns"><a class="btn pri" href="${map(v.name==="Second location"?v.addr:v.name+", "+v.addr)}">${pin}Google Maps</a><a class="btn" href="${dir(h.addr,v.addr)}">${arrow}From hotel</a></div></div>`).join("");
+ return `<section class="view band" id="v-${t.id}" role="tabpanel" hidden><div class="wrap">
+  ${passHTML(t,t.city)}
+  ${t.notes.map(n=>`<div class="note">${n}</div>`).join("")}
+  <div class="grid" style="margin-top:12px">
+   <div class="card"><h3>Tournament</h3><p style="margin:0">${t.name}<span class="div">${t.div}</span></p><p class="fine" style="margin-top:6px">Play ${t.play}</p>
+    <div class="btns"><a class="btn pri" href="${t.site.url}">${ext}${t.site.label}</a>${t.site2?`<a class="btn" href="${t.site2.url}">${ext}${t.site2.label}</a>`:""}</div></div>
+   <div class="card"><h3>Convention center</h3>${venues}</div>
+   <div class="card"><h3>Team hotel</h3><b>${h.name}</b><br><span style="color:var(--mute)">${h.addr}</span>
+    <div class="kv"><div><span>Team block</span><b>${h.dates}</b></div><div><span>Room</span><b>${h.room}</b></div><div><span>Rate</span><b>${h.rate}</b></div><div><span>Book through</span><b>${h.book}</b></div></div>
+    ${h.extra?`<p class="fine">${h.extra}</p>`:""}
+    <div class="btns"><a class="btn pri" href="${map(h.name+", "+h.addr)}">${pin}Google Maps</a></div></div>
+   <div class="card"><h3>${tr.mode==="drive"?"Getting there":"Your flights"}</h3>${travel}</div>
+   ${scoreCard(t)}
+  </div></div></section>`}).join("");
+document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;fl[k]=e.target.value;try{localStorage.setItem("sample-vb-flights",JSON.stringify(fl))}catch(err){}});
+
+/* pool play scores */
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isUs=n=>/^Thunder 18 Navy$/i.test((n||"").trim());
+const SCHED={3:[[1,3,2],[2,3,1],[1,2,3]],4:[[1,3,2],[2,4,1],[1,4,3],[2,3,1],[3,4,2],[1,2,4]]};
+const S={pm:{}};
+let mode="local",canWrite=true,db=null,status="local";
+try{const l=JSON.parse(localStorage.getItem("sample-vb-scores")||"null");if(l)for(const k in S)Object.assign(S[k],l[k]||{})}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem("sample-vb-scores",JSON.stringify(S))}catch(e){}};
+const say=m=>{const el=$("#toast");el.textContent=m;el.classList.add("on");clearTimeout(say.t);say.t=setTimeout(()=>el.classList.remove("on"),2400)};
+const num=v=>v===""||v==null||!isFinite(+v)?null:+v;
+const sets=d=>(d&&Array.isArray(d.s)?d.s:[]).map(p=>[num(p&&p.a),num(p&&p.b)]).filter(p=>p[0]!=null&&p[1]!=null&&p[0]!==p[1]);
+const tally=d=>{let a=0,b=0;for(const[x,y]of sets(d))x>y?a++:b++;return[a,b]};
+const setTxt=d=>sets(d).map(([x,y])=>x+"–"+y).join(" · ");
+const live=d=>d&&!d.done&&sets(d).length>0;
+
+/* pool */
+const poolOf=tid=>{const p=(byId[tid].pools||[]).find(p=>p.ours);return p?{...p}:null};
+const poolMatches=tid=>{const p=poolOf(tid);if(!p)return[];const sc=SCHED[p.teams.length]||[];
+  return sc.map(([a,b,r],i)=>{const id=tid+"-m"+(i+1),d=S.pm[id]||null,[x,y]=tally(d);
+    return{id,i,a:p.teams[a-1],b:p.teams[b-1],ref:p.teams[r-1],d,x,y,done:!!(d&&d.done&&sets(d).length)}})};
+const standings=tid=>{const p=poolOf(tid);if(!p)return[];const ms=poolMatches(tid);
+  const R=Object.fromEntries(p.teams.map(n=>[n,{n,mw:0,ml:0,sw:0,sl:0,pf:0,pa:0}]));
+  for(const m of ms){if(!m.done)continue;const A=R[m.a],B=R[m.b];
+    for(const[x,y]of sets(m.d)){A.pf+=x;A.pa+=y;B.pf+=y;B.pa+=x;if(x>y){A.sw++;B.sl++}else{B.sw++;A.sl++}}
+    if(m.x>m.y){A.mw++;B.ml++}else if(m.y>m.x){B.mw++;A.ml++}}
+  const pct=t=>t.sw+t.sl?t.sw/(t.sw+t.sl):0,ratio=t=>t.pa?t.pf/t.pa:t.pf?99:0;
+  const h2h=(a,b)=>{const m=ms.find(m=>m.done&&((m.a===a.n&&m.b===b.n)||(m.a===b.n&&m.b===a.n)));if(!m)return 0;const[x,y]=m.a===a.n?[m.x,m.y]:[m.y,m.x];return y-x};
+  const rows=Object.values(R);
+  return rows.sort((a,b)=>{const d=pct(b)-pct(a);if(Math.abs(d)>1e-9)return d;
+    const tied=rows.filter(r=>Math.abs(pct(r)-pct(a))<1e-9);if(tied.length===2){const h=h2h(a,b);if(h)return h}
+    return ratio(b)-ratio(a)}).map(r=>({...r,ratio:ratio(r)}))};
+
+/* our record for the strip */
+const record=tid=>{let w=0,l=0;
+  for(const m of poolMatches(tid))if(m.done&&(isUs(m.a)||isUs(m.b))&&m.x!==m.y){const us=isUs(m.a)?m.x>m.y:m.y>m.x;us?w++:l++}
+  return w+l?`${w}–${l}`:""};
+
+const STAT={local:"Scores are saved on this device only. Open the shared team link to see everyone's scores.",loading:"Loading the team's scores…",
+  slow:"Can't reach the team's scores yet. What you see may be out of date.",live:"Shared with the team. Scores update live for everyone.",error:"The team's scores aren't available right now."};
+const nm=n=>`<span class="${isUs(n)?"us":""}">${esc(n)}</span>`;
+
+const renderScores=tid=>{const box=document.getElementById("sc-"+tid);if(!box)return;
+  const p=poolOf(tid),ms=poolMatches(tid),st=standings(tid);
+  let h=`<div class="schead"><h3>Pool play scores</h3>${record(tid)?`<span class="recchip">Thunder 18 Navy ${record(tid)}</span>`:""}</div>
+  <p class="fine sstat ${status}">${STAT[status]}${canWrite?" Tap any match to enter the score.":" You can view scores but not change them."}</p>`;
+  /* pool */
+  if(!p||!SCHED[p.teams.length]){box.hidden=true;return}
+  {
+    h+=`<div class="sub"><h4>${esc(p.name)}${p.court||p.time?` <small>${esc([p.court,p.time].filter(Boolean).join(" · "))}</small>`:""}</h4></div>
+    <div class="mlist">${ms.map(m=>`<button class="mrow${isUs(m.a)||isUs(m.b)?" ours":""}" type="button" data-act="pm" data-id="${m.id}" ${canWrite?"":"disabled"}>
+      <span class="mn">Match ${m.i+1}</span>
+      <span class="tms"><span class="${m.done&&m.x>m.y?"w":""}">${nm(m.a)}</span> <i>vs</i> <span class="${m.done&&m.y>m.x?"w":""}">${nm(m.b)}</span>
+      <small>${setTxt(m.d)?esc(setTxt(m.d)):`Ref: ${esc(m.ref)}`}</small></span>
+      <span class="res">${m.done?`<b>${m.x}–${m.y}</b>`:live(m.d)?`<em class="lv">Live</em>`:`<span class="mute">—</span>`}</span></button>`).join("")}</div>
+    <table class="std"><thead><tr><th>#</th><th>Team</th><th class="r">Matches</th><th class="r">Sets</th><th class="r">Pts ratio</th></tr></thead><tbody>
+    ${st.map((r,i)=>`<tr class="${isUs(r.n)?"ours":""}"><td>${i+1}</td><td>${esc(r.n)}</td><td class="r">${r.mw}–${r.ml}</td><td class="r">${r.sw}–${r.sl}</td><td class="r">${r.pa||r.pf?r.ratio.toFixed(3):"—"}</td></tr>`).join("")}</tbody></table>
+    <p class="fine">Standings rank by sets won, then head-to-head when two teams are tied, then points ratio. Check the tournament's tiebreaker sheet for the official order.</p>`;
+  }
+  box.innerHTML=h};
+const renderAll=()=>{T.forEach(t=>renderScores(t.id));T.forEach(t=>{const e=document.getElementById("rec-"+t.id);if(e){const r=record(t.id);e.textContent=r?"Thunder 18 Navy "+r:""}})};
+
+/* writes */
+const fail=e=>{if(e&&e.code==="invalid_argument"){canWrite=false;renderAll();say("You can view scores but not change them.")}else say("Couldn't save. Check your connection and try again.")};
+const put=async(col,id,data)=>{if(mode==="shared"){try{await db.collection(col).doc(id).set(data);return true}catch(e){fail(e);return false}}
+  S[col][id]=data;saveLocal();renderAll();return true};
+const del=async(col,id)=>{if(mode==="shared"){try{await db.collection(col).doc(id).delete();return true}catch(e){fail(e);return false}}
+  delete S[col][id];saveLocal();renderAll();return true};
+
+/* score sheet */
+const sh=$("#sc"),form=$("#scf");let cur=null;
+const openSheet=html=>{form.innerHTML=html;sh.hidden=false;const f=form.querySelector("input,select");if(f)f.focus()};
+const closeSheet=()=>{sh.hidden=true;cur=null};
+sh.addEventListener("click",e=>{if(e.target===sh||e.target.closest("[data-x]"))closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!sh.hidden)closeSheet()});
+const scoreForm=(title,a,b,d,canClear)=>{const s=d&&Array.isArray(d.s)?d.s:[];
+  return `<h3 id="sc-h">${esc(title)}</h3>
+  <div class="sgrid"><span></span><b class="${isUs(a)?"us":""}">${esc(a)}</b><b class="${isUs(b)?"us":""}">${esc(b)}</b>
+  ${[0,1,2].map(i=>`<span class="lbl">Set ${i+1}</span><input type="number" inputmode="numeric" min="0" max="99" name="a${i}" aria-label="Set ${i+1}, ${esc(a)}" value="${num(s[i]&&s[i].a)??""}"><input type="number" inputmode="numeric" min="0" max="99" name="b${i}" aria-label="Set ${i+1}, ${esc(b)}" value="${num(s[i]&&s[i].b)??""}">`).join("")}</div>
+  <label class="chk"><input type="checkbox" name="done" ${!d||d.done!==false?"checked":""}> Match is finished</label>
+  <p class="fine">Leave a set blank if it wasn't played. Untick "finished" to post a live score.</p>
+  <div class="row">${canClear?`<button class="btn" type="button" data-clear>Clear score</button>`:""}<span style="flex:1"></span><button class="btn" type="button" data-x>Cancel</button><button class="btn pri" type="submit">Save</button></div>`};
+const readScore=()=>{const f=new FormData(form),s=[];for(let i=0;i<3;i++){const a=num(f.get("a"+i)),b=num(f.get("b"+i));if(a!=null||b!=null)s.push({a,b})}return{s,done:f.get("done")==="on",at:Date.now()}};
+document.getElementById("tripViews").addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||!canWrite)return;const id=b.dataset.id,act=b.dataset.act;
+  if(act==="pm"){const tid=id.replace(/-m\d+$/,""),m=poolMatches(tid).find(m=>m.id===id);if(!m)return;cur={kind:"pm",id};openSheet(scoreForm("Match "+(m.i+1),m.a,m.b,m.d,!!m.d))}});
+form.addEventListener("click",async e=>{if(!cur)return;
+  if(e.target.closest("[data-clear]")){const c=cur;closeSheet();if(await del(c.kind,c.id))say("Score cleared")}
+});
+form.addEventListener("submit",async e=>{e.preventDefault();if(!cur)return;const c=cur,f=new FormData(form);
+  if(c.kind==="pm"){const d=readScore();closeSheet();if(await put(c.kind,c.id,d))say("Score saved")}
+});
+renderAll();
+
+/* shared storage when opened as the team's Claude link */
+(async()=>{const c=window.claude;if(!c||typeof c.use!=="function")return;
+  let d=null;try{d=await c.use("db")}catch(e){}if(!d)return;
+  db=d;mode="shared";status="loading";for(const k in S)S[k]={};renderAll();
+  try{const u=await c.use("user");const w=u?await u.can("data.write"):null;if(w===false){canWrite=false;renderAll()}}catch(e){}
+  let got=0;const timer=setTimeout(()=>{if(status==="loading"){status="slow";renderAll()}},10000);
+  Object.keys(S).forEach((col,i)=>{db.collection(col).onSnapshot(snap=>{const o={};for(const x of snap.docs)if(x.exists)o[x.id]=x.data();S[col]=o;
+    if(!snap.metadata.fromCache){got|=1<<i;if(got===1&&status!=="error"){status="live";clearTimeout(timer)}}renderAll()},
+    ()=>{status="error";clearTimeout(timer);renderAll()})})})();
+
+/* routing */
+const ids=tabs.map(t=>t.id);
+const show=()=>{const h=location.hash.slice(1);const id=ids.includes(h)?h:"overview";
+ ids.forEach(i=>{const v=document.getElementById("v-"+i),a=document.getElementById("tab-"+i);v.hidden=i!==id;a.setAttribute("aria-selected",i===id)});
+ const a=document.getElementById("tab-"+id);try{a.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}
+ if(h&&ids.includes(h))window.scrollTo(0,0)};
+window.addEventListener("hashchange",show);show();
+
+/* packing */
+let saved={};try{saved=JSON.parse(localStorage.getItem("sample-vb-pack")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("sample-vb-pack",JSON.stringify(saved))}catch(e){}};
+$("#pk").innerHTML=PACK.map((p,i)=>`<label><input type="checkbox" id="pk${i}" ${saved[i]?"checked":""}><span>${p}</span></label>`).join("");
+$("#pk").addEventListener("change",e=>{saved[e.target.id.slice(2)]=e.target.checked;save()});
+$("#reset").addEventListener("click",()=>{saved={};save();document.querySelectorAll("#pk input").forEach(c=>c.checked=false)});
+
+/* install sheet */
+{const sh=$("#install");
+ const standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+ const ua=navigator.userAgent||"";const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&"ontouchend" in document);const android=/Android/.test(ua);
+ const setOS=os=>{$("#inst-ios").hidden=os==="and";$("#inst-and").hidden=os==="ios";
+   $("#inst-alt").innerHTML=os==="both"?"":`<button type="button" data-os="${os==="ios"?"and":"ios"}">Show ${os==="ios"?"Android":"iPhone"} steps instead</button>`};
+ const open=()=>{setOS(ios?"ios":android?"and":"both");sh.hidden=false;$("#inst-close").focus()};
+ const close=()=>{sh.hidden=true;try{localStorage.setItem("sample-vb-install-seen","1")}catch(e){}};
+ $("#inst-alt").addEventListener("click",e=>{const o=e.target.dataset&&e.target.dataset.os;if(o)setOS(o)});
+ $("#inst-close").addEventListener("click",close);
+ sh.addEventListener("click",e=>{if(e.target===sh)close()});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!sh.hidden)close()});
+ const again=$("#inst-again");if(again){if(standalone)again.parentElement.hidden=true;else again.addEventListener("click",open)}
+ let seen=false;try{seen=localStorage.getItem("sample-vb-install-seen")==="1"}catch(e){}
+ if(!standalone&&!seen)setTimeout(open,600);}
+
+/* copy codes */
+const toast=$("#toast");let tt;
+document.addEventListener("click",async e=>{const b=e.target.closest(".conf");if(!b)return;
+ let ok=true;try{await navigator.clipboard.writeText(b.dataset.c)}catch(err){ok=false}
+ toast.textContent=ok?"Copied "+b.dataset.c:b.dataset.c;toast.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove("on"),1800)});
+}
+</script>
+</body>
+</html>
