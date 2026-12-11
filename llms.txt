@@ -1,11 +1,12 @@
 # TeamTrvl
 
-> TeamTrvl builds private, phone-ready web apps for sports teams, business events and group trips. The client sends their schedule, hotel, venue and contact details; TeamTrvl builds one link (plus a QR code) that puts everything in one place. Nothing to download, no accounts. Based in the Dallas–Fort Worth area, Texas; serves groups across the US.
+> TeamTrvl builds private, phone-ready web apps for sports teams, business events, weddings and group trips. The client sends their schedule, hotel, venue and contact details; TeamTrvl builds one link (plus a QR code) that puts everything in one place. Nothing to download, no accounts. Based in the Dallas–Fort Worth area, Texas; serves groups across the US.
 
 ## Services and prices (introductory)
 - [Sports teams](https://teamtrvl.com/sports/): Season Pass, $249 per team per season (up to 6 months). Tournament schedule, hotels, fields, game day and practice checklists, contacts by role.
 - [Business events](https://teamtrvl.com/events/): Event Pass, $499 per event. Conference or meeting agenda, speakers, sponsors, venue, hotel, attendee list. App stays up 90 days after the event.
 - [Travel](https://teamtrvl.com/trips/): Trip Pass, $249 per trip. Flights, hotels, tours, bookings and packing list for family, friends or school trips. App stays up 90 days after the trip.
+- [Weddings](https://teamtrvl.com/weddings/): Wedding Pass, $399 per wedding. Guest app for the wedding weekend: schedule, shuttles, hotel blocks with booking codes, dress code by event, contacts. No ads, no guest accounts, unlisted and kept off search engines. Stays up 90 days after the wedding. Planner pricing on request.
 - All prices include unlimited users and updates, with no per-person fees. Apps can match the group's colors and logo. Most apps are ready within a few business days.
 
 ## Privacy
