@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maya &amp; Daniel's Wedding Weekend · Sample TeamTrvl App</title>
+<meta name="description" content="A sample TeamTrvl wedding app: a three-day Hill Country wedding weekend with schedule, shuttles, hotel blocks, dress code and contacts in one link.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#3f4f42">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="M&amp;D Wedding">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f3ec; --card:#ffffff; --ink:#2c2a26; --muted:#6f6a60; --line:#e6dfd2;
+  --sage:#3f4f42; --sage-2:#5f7161; --sage-soft:#e7ece4; --clay:#b8704f; --clay-soft:#f6e7de; --gold:#b89a5e;
+  --r:18px; --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;padding-bottom:calc(84px + var(--safe-b))}
+a{color:var(--sage)}
+button{font:inherit;cursor:pointer}
+.serif{font-family:"Cormorant Garamond",Georgia,serif}
+
+/* Hero */
+.hero{background:var(--sage);color:#f7f3ec;padding:calc(env(safe-area-inset-top,0px) + 28px) 22px 26px;text-align:center;position:relative;overflow:hidden}
+.hero:before,.hero:after{content:"";position:absolute;width:260px;height:260px;border:1px solid rgba(247,243,236,.14);border-radius:50%}
+.hero:before{left:-120px;top:-90px}.hero:after{right:-130px;bottom:-140px}
+.mono{width:66px;height:66px;margin:0 auto 12px;border:1.5px solid rgba(247,243,236,.55);border-radius:50%;display:grid;place-items:center;font:600 20px/1 "Cormorant Garamond",serif;letter-spacing:.02em}
+.kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.75}
+.names{font:600 44px/1.02 "Cormorant Garamond",serif;margin:8px 0 6px}
+.names i{font-weight:500;color:#e8c9a6}
+.when{font-size:15px;opacity:.9}
+.count{display:inline-flex;gap:14px;margin-top:16px;padding:10px 18px;border-radius:999px;background:rgba(247,243,236,.12);font-size:14px}
+.count b{font:700 20px/1 "Cormorant Garamond",serif;margin-right:3px}
+
+main{max-width:560px;margin:0 auto;padding:18px 16px 8px}
+.view{display:none}.view.on{display:block}
+h2.sec{font:600 28px/1.1 "Cormorant Garamond",serif;margin:26px 4px 12px}
+h2.sec:first-child{margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:12px}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+
+/* Update + next */
+.update{background:var(--clay-soft);border:1px solid #edd3c4;border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
+.update .lbl{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--clay)}
+.update p{margin-top:4px}
+.next{background:var(--sage-2);color:#fff;border:0}
+.next .lbl{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.next h3{font:600 30px/1.05 "Cormorant Garamond",serif;margin:6px 0 4px}
+.next .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+
+/* Day chips */
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px 6px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;color:var(--ink)}
+.chip small{font-weight:500;color:var(--muted);margin-left:4px}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}.chip.on small{color:#d8d2c6}
+
+/* Events */
+.ev{display:grid;grid-template-columns:74px 1fr;gap:12px;padding:16px 0;border-top:1px solid var(--line)}
+.ev:first-of-type{border-top:0;padding-top:2px}
+.ev .t{font:600 18px/1.1 "Cormorant Garamond",serif;color:var(--sage);white-space:nowrap}
+.ev .t small{display:block;font:500 12px/1.3 Inter,sans-serif;color:var(--muted);margin-top:3px}
+.ev h3{font-size:17px;font-weight:700;line-height:1.25}
+.ev .where{color:var(--muted);font-size:14px;margin-top:2px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--sage-soft);color:var(--sage)}
+.tag.clay{background:var(--clay-soft);color:var(--clay)}
+.ev p.note{font-size:14px;margin-top:8px}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:600;text-decoration:none}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn.solid{background:#fff;color:var(--sage);border-color:#fff}
+.btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+
+/* Lists, tables */
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-top:12px}
+.kv span{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.kv b{font-weight:600;font-size:15px}
+.card h3{font-size:18px;font-weight:700}
+.card h3.serif{font:600 24px/1.1 "Cormorant Garamond",serif}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:8px}
+td,th{padding:9px 4px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border-top:0}
+td:first-child{font-weight:600;white-space:nowrap;padding-right:12px}
+ul.clean{list-style:none}
+ul.clean li{padding:10px 0;border-top:1px solid var(--line)}
+ul.clean li:first-child{border-top:0;padding-top:2px}
+.code{font:600 14px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--sage-soft);color:var(--sage);padding:2px 8px;border-radius:6px}
+
+/* Dress code */
+.dress{display:grid;grid-template-columns:1fr;gap:10px}
+.dress .card{margin:0}
+.swatches{display:flex;gap:6px;margin-top:10px}
+.swatches i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.08)}
+
+/* FAQ */
+details{border-top:1px solid var(--line);padding:12px 0}
+details:first-of-type{border-top:0;padding-top:0}
+summary{font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";color:var(--clay);font-weight:700;font-size:20px;line-height:1}
+details[open] summary:after{content:"–"}
+details p{margin-top:8px;color:#4a463f;font-size:15px}
+
+/* People */
+.ppl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.person{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.av{width:48px;height:48px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font:600 20px/1 "Cormorant Garamond",serif;color:#fff}
+.person b{display:block;font-size:15px}
+.person span{font-size:12.5px;color:var(--muted)}
+.contact{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.contact .who b{display:block}
+.contact .who span{font-size:13.5px;color:var(--muted)}
+.icons{display:flex;gap:8px}
+.ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--sage-soft);color:var(--sage);text-decoration:none}
+.ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.check:first-of-type{border-top:0}
+.check input{appearance:none;-webkit-appearance:none;width:22px;height:22px;border:1.5px solid #c9c0b0;border-radius:6px;flex:0 0 auto;margin-top:1px;display:grid;place-items:center;background:#fff}
+.check input:checked{background:var(--sage);border-color:var(--sage)}
+.check input:checked:after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.check input:checked + span{color:var(--muted);text-decoration:line-through}
+
+/* Bottom nav */
+.bottomnav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + var(--safe-b));z-index:10}
+.bottomnav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted);padding:4px 6px;min-width:58px}
+.bottomnav svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bottomnav button.on{color:var(--sage)}
+footer{text-align:center;font-size:12.5px;color:var(--muted);padding:26px 20px 10px;max-width:560px;margin:0 auto}
+footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="mono" id="mono"></div>
+  <div class="kicker" id="kicker"></div>
+  <h1 class="names" id="names"></h1>
+  <div class="when" id="when"></div>
+  <div class="count" id="count"></div>
+</header>
+
+<main>
+  <section class="view on" id="v-weekend"></section>
+  <section class="view" id="v-travel"></section>
+  <section class="view" id="v-details"></section>
+  <section class="view" id="v-people"></section>
+  <section class="view" id="v-explore"></section>
+</main>
+
+<footer>
+  This is a <b>sample</b> TeamTrvl app. The couple, venue, hotels, people and phone numbers are made up.<br>
+  Want one for your wedding? <a href="https://teamtrvl.com/" target="_top">teamtrvl.com</a>
+</footer>
+
+<nav class="bottomnav" id="nav"></nav>
+
+<script>
+/* ======================================================================
+   DATA — everything guests see comes from this section.
+   Sample only: couple, venue, hotels, people and numbers are made up.
+   ====================================================================== */
+const WEDDING = {
+  couple: ["Maya", "Daniel"],
+  monogram: "M&D",
+  place: "Fredericksburg, Texas",
+  dateText: "October 15–17, 2027",
+  ceremony: "2027-10-16T16:30:00-05:00",
+  tz: "America/Chicago",
+  storageKey: "sample-wedding-checklist",
+  updates: [
+    { when: "Posted Oct 12", text: "Saturday's forecast is warm and sunny. The ceremony is outside on the lawn, so grab sunglasses — and a light layer for after sunset." },
+  ],
+};
+
+const PLACES = {
+  ranch:  { name: "Oak Hollow Ranch", addr: "Ranch Road, Fredericksburg, TX", map: "Fredericksburg, TX" },
+  hall:   { name: "The Old Feed Hall", addr: "Main Street, Fredericksburg, TX", map: "Main Street, Fredericksburg, TX" },
+  inn:    { name: "Pioneer House Hotel", addr: "Main Street, Fredericksburg, TX", map: "Main Street, Fredericksburg, TX" },
+  suites: { name: "Hill Country Inn & Suites", addr: "US-290, Fredericksburg, TX", map: "Fredericksburg, TX" },
+};
+
+const DAYS = [
+  { id: "fri", label: "Friday", date: "2027-10-15", short: "Oct 15", events: [
+    { start: "15:00", end: "", title: "Hotel check-in opens", place: "inn",
+      note: "Room blocks at both hotels. Welcome bags are at the front desk under your last name." },
+    { start: "19:00", end: "22:00", title: "Welcome party", place: "hall", dress: "Casual", tags: ["All guests", "Dinner served"],
+      note: "Texas barbecue, a local band and lawn games. It's a short walk from the Pioneer House. Kids welcome tonight." },
+  ]},
+  { id: "sat", label: "Saturday", date: "2027-10-16", short: "Oct 16", events: [
+    { start: "09:00", end: "10:30", title: "Bridal party breakfast", place: "inn", tags: ["Wedding party only"],
+      note: "Hair and makeup follows in the Garden Suite." },
+    { start: "15:30", end: "", title: "Shuttles leave for the ranch", place: "inn", tags: ["From both hotels"], shuttle: true,
+      note: "Last shuttle at 4:00. The ranch has limited parking and rideshare is hard to find out there at night, so please ride the shuttle." },
+    { start: "16:30", end: "17:00", title: "Ceremony", place: "ranch", dress: "Garden formal", tags: ["Outdoors on the lawn", "Unplugged"], key: true,
+      note: "Please arrive by 4:15. Phones away during the ceremony — our photographer has it covered." },
+    { start: "17:00", end: "18:00", title: "Cocktail hour", place: "ranch", dress: "Garden formal",
+      note: "On the porch with lawn games. Signature drinks: the Hill Country Peach and the Pecan Old Fashioned." },
+    { start: "18:00", end: "23:00", title: "Dinner & dancing", place: "ranch", dress: "Garden formal", tags: ["Adults only"],
+      note: "Find your table on the seating board by the barn doors. Sparkler send-off at 10:45." },
+    { start: "21:30", end: "23:30", title: "Return shuttles", place: "ranch", shuttle: true,
+      note: "Shuttles loop to both hotels every 30 minutes. The last one leaves after the send-off." },
+  ]},
+  { id: "sun", label: "Sunday", date: "2027-10-17", short: "Oct 17", events: [
+    { start: "10:00", end: "12:00", title: "Farewell brunch", place: "hall", dress: "Casual", tags: ["All guests"],
+      note: "Come and go as you like. Kolaches, breakfast tacos and coffee." },
+    { start: "11:00", end: "", title: "Hotel check-out", place: "inn",
+      note: "Ask the front desk to hold your bags if you're staying for brunch." },
+  ]},
+];
+
+const TRAVEL = {
+  airports: [
+    { code: "SAT", name: "San Antonio International", drive: "About 1 hr 20 min" },
+    { code: "AUS", name: "Austin-Bergstrom International", drive: "About 1 hr 45 min" },
+  ],
+  hotels: [
+    { place: "inn", rate: "$219 / night", code: "MAYADANIEL27", cutoff: "Book by Sept 15, 2027", note: "Walk to the welcome party and brunch. Shuttles leave from the front entrance." },
+    { place: "suites", rate: "$159 / night", code: "MDWEDDING", cutoff: "Book by Sept 15, 2027", note: "Free breakfast and parking. Shuttles leave from the lobby doors." },
+  ],
+  shuttles: [
+    ["3:30 PM", "Pioneer House → Ranch"],
+    ["3:40 PM", "Hill Country Inn → Ranch"],
+    ["4:00 PM", "Last shuttle from both hotels"],
+    ["9:30 PM", "Return loop begins, every 30 min"],
+    ["11:15 PM", "Final return after the send-off"],
+  ],
+  tips: [
+    "Rent a car if you'd like to explore, but plan to take the shuttle Saturday night.",
+    "Gas up in Boerne or Johnson City if you're coming from the airport; stations thin out on the back roads.",
+    "Cell service at the ranch is spotty. Download this app to your home screen before Saturday.",
+  ],
+};
+
+const DRESS = [
+  { event: "Welcome party", code: "Casual", text: "Jeans and boots are perfect. It's outdoors on a lawn.", colors: ["#c9b79c", "#8a9a7b", "#ffffff"] },
+  { event: "Ceremony & reception", code: "Garden formal", text: "Suits or dressy separates; cocktail or long dresses. The ceremony is on grass, so skip stilettos. Earth tones and soft greens are welcome. Please avoid white.", colors: ["#5f7161", "#b8704f", "#d9c3a5", "#3b3a36"] },
+  { event: "Farewell brunch", code: "Casual", text: "Whatever's comfortable for the drive home.", colors: ["#e7ece4", "#f6e7de"] },
+];
+
+const FAQ = [
+  ["Can I bring a plus-one?", "If your invitation lists 'and guest', yes. Otherwise we're keeping it to the names on your invitation — thanks for understanding."],
+  ["Are kids invited?", "Kids are welcome at the welcome party and brunch. Saturday's ceremony and reception are adults only. Ask Jess (below) for local sitter recommendations."],
+  ["When do I need to RSVP?", "By August 15, 2027, through the card in your invitation. Tell us about any food allergies there too."],
+  ["What will the weather be like?", "Mid-October in the Hill Country usually means warm afternoons and cool evenings. Bring a layer for after sunset."],
+  ["Is there a registry?", "Your presence is the gift. If you'd still like to, our registry link is on the invitation insert."],
+  ["Can I take photos?", "The ceremony is unplugged, so please keep phones away. After that, snap away and send your favorites to us."],
+];
+
+const PEOPLE = {
+  party: [
+    { name: "Priya", role: "Maid of honor" },
+    { name: "Marcus", role: "Best man" },
+    { name: "Elena", role: "Bridesmaid" },
+    { name: "Sam", role: "Groomsman" },
+    { name: "Avery", role: "Bridesmaid" },
+    { name: "Theo", role: "Groomsman" },
+  ],
+  contacts: [
+    { name: "Jess", role: "Day-of coordinator · questions all weekend", phone: "+15125550142" },
+    { name: "Hill Country Shuttle Co.", role: "Running late for a shuttle?", phone: "+15125550118" },
+    { name: "Pioneer House front desk", role: "Room block and bag hold", phone: "+15125550165" },
+  ],
+};
+
+const EXPLORE = [
+  { name: "Main Street", text: "Shops, German bakeries and biergartens, a few blocks from the Pioneer House." },
+  { name: "Enchanted Rock", text: "A big granite dome about 25 minutes north. Go early; the park fills up on weekends. Day passes are reserved online.", map: "Enchanted Rock State Natural Area" },
+  { name: "Wine Road 290", text: "Dozens of wineries along US-290 east of town. Please use a driver or a tour." },
+  { name: "Wildseed Farms", text: "Wildflower farm with a market and gardens, just east of town.", map: "Wildseed Farms Fredericksburg" },
+];
+
+const CHECKLIST = [
+  "Book your room with the block code",
+  "RSVP and note any food allergies",
+  "Add this app to your home screen",
+  "Garden formal outfit + shoes that work on grass",
+  "A light layer for Saturday evening",
+  "Sunglasses and sunscreen for the ceremony",
+  "Cash for the shuttle drivers' tip jar",
+  "Boots for the welcome party (optional, encouraged)",
+];
+/* ======================= END OF DATA ======================= */
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const I = {
+  map: '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  cal: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  phone: '<svg viewBox="0 0 24 24"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>',
+  text: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4Z"/></svg>',
+};
+const NAV = [
+  ["weekend", "Weekend", '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>'],
+  ["travel", "Stay", '<svg viewBox="0 0 24 24"><path d="M3 19V8l9-4 9 4v11"/><path d="M9 19v-6h6v6M3 19h18"/></svg>'],
+  ["details", "Details", '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg>'],
+  ["people", "People", '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.4c1.6.7 2.6 2.2 3 4.6"/></svg>'],
+  ["explore", "Explore", '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg>'],
+];
+
+const maps = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+const at = (date, hm) => new Date(`${date}T${hm}:00-05:00`);
+const fmt = hm => { let [h, m] = hm.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return m ? `${h}:${String(m).padStart(2, "0")}` + ` ${ap}` : `${h} ${ap}`; };
+
+/* Hero + countdown */
+function hero() {
+  const [a, b] = WEDDING.couple;
+  $("#mono").textContent = WEDDING.monogram;
+  $("#kicker").textContent = "The wedding weekend of";
+  $("#names").innerHTML = `${esc(a)} <i>&amp;</i> ${esc(b)}`;
+  $("#when").textContent = `${WEDDING.dateText} · ${WEDDING.place}`;
+  const ms = new Date(WEDDING.ceremony) - new Date();
+  if (ms > 0) {
+    const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5);
+    $("#count").innerHTML = d > 0 ? `<span><b>${d}</b> days</span><span><b>${h}</b> hours</span>` : `<span><b>${h}</b> hours to go</span>`;
+  } else if (ms > -864e5) { $("#count").innerHTML = "<span>Today's the day!</span>"; }
+  else { $("#count").innerHTML = "<span>Thank you for celebrating with us</span>"; }
+}
+
+/* Calendar file */
+function ics(day, ev) {
+  const p = PLACES[ev.place] || {};
+  const s = at(day.date, ev.start), e = ev.end ? at(day.date, ev.end) : new Date(s.getTime() + 36e5);
+  const z = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//TeamTrvl//Wedding//EN", "BEGIN:VEVENT",
+    `UID:${day.id}-${ev.start}@teamtrvl.com`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(s)}`, `DTEND:${z(e)}`,
+    `SUMMARY:${ev.title} — ${WEDDING.couple.join(" & ")}`, `LOCATION:${p.name || ""}, ${p.addr || ""}`,
+    `DESCRIPTION:${(ev.note || "").replace(/\n/g, " ")}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([body], { type: "text/calendar" }));
+  a.download = ev.title.replace(/[^a-z0-9]+/gi, "-").toLowerCase() + ".ics";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* What's next */
+function nextEvent() {
+  const now = new Date();
+  // Before the weekend starts, feature the ceremony instead of check-in.
+  if (now < at(DAYS[0].date, "00:00")) {
+    for (const d of DAYS) for (const e of d.events) if (e.key) return [d, e, true];
+  }
+  for (const d of DAYS) for (const e of d.events) {
+    if (e.tags && e.tags.includes("Wedding party only")) continue;
+    const end = e.end ? at(d.date, e.end) : new Date(at(d.date, e.start).getTime() + 36e5);
+    if (end > now) return [d, e];
+  }
+  return null;
+}
+
+let curDay = "sat";
+function weekend() {
+  const n = nextEvent();
+  let h = WEDDING.updates.map(u => `<div class="update"><div class="lbl">From ${esc(WEDDING.couple.join(" & "))} · ${esc(u.when)}</div><p>${esc(u.text)}</p></div>`).join("");
+  if (n) {
+    const [d, e, main] = n, p = PLACES[e.place];
+    h += `<div class="card next"><div class="lbl">${main ? "The main event" : "Coming up"} · ${esc(d.label)} ${fmt(e.start)}</div><h3>${esc(e.title)}</h3>
+      <div>${esc(p.name)}${e.dress ? " · " + esc(e.dress) : ""}</div>
+      <div class="row"><a class="btn solid" href="${maps(p.map)}" target="_blank" rel="noopener">${I.map}Directions</a>
+      <button class="btn ghost" data-ics="${d.id}|${e.start}">${I.cal}Add to calendar</button></div></div>`;
+  }
+  h += `<h2 class="sec">The weekend</h2><div class="days">` +
+    DAYS.map(d => `<button class="chip${d.id === curDay ? " on" : ""}" data-day="${d.id}">${d.label}<small>${d.short}</small></button>`).join("") + `</div>`;
+  const day = DAYS.find(d => d.id === curDay);
+  h += `<div class="card">` + day.events.map(e => {
+    const p = PLACES[e.place];
+    const tags = [...(e.dress ? [`<span class="tag clay">${esc(e.dress)}</span>`] : []), ...(e.tags || []).map(t => `<span class="tag">${esc(t)}</span>`)].join("");
+    return `<div class="ev"><div class="t">${fmt(e.start)}${e.end ? `<small>to ${fmt(e.end)}</small>` : ""}</div>
+      <div><h3>${e.key ? "♡ " : ""}${esc(e.title)}</h3><div class="where">${esc(p.name)}</div>
+      ${tags ? `<div class="tags">${tags}</div>` : ""}${e.note ? `<p class="note">${esc(e.note)}</p>` : ""}
+      <div class="acts"><a class="btn" href="${maps(p.map)}" target="_blank" rel="noopener">${I.map}Map</a>
+      <button class="btn" data-ics="${day.id}|${e.start}">${I.cal}Calendar</button></div></div></div>`;
+  }).join("") + `</div>`;
+  $("#v-weekend").innerHTML = h;
+}
+
+function travel() {
+  let h = `<h2 class="sec">Where to stay</h2>`;
+  h += TRAVEL.hotels.map(x => { const p = PLACES[x.place]; return `<div class="card"><h3 class="serif">${esc(p.name)}</h3>
+    <div class="muted small">${esc(p.addr)}</div>
+    <div class="kv"><div><span>Group rate</span><b>${esc(x.rate)}</b></div><div><span>Block code</span><b class="code">${esc(x.code)}</b></div></div>
+    <p class="small" style="margin-top:12px"><b>${esc(x.cutoff)}.</b> ${esc(x.note)}</p>
+    <div class="acts"><a class="btn" href="${maps(p.map)}" target="_blank" rel="noopener">${I.map}Map</a></div></div>`; }).join("");
+  h += `<h2 class="sec">Saturday shuttles</h2><div class="card"><table><tr><th>Time</th><th>Route</th></tr>` +
+    TRAVEL.shuttles.map(([t, r]) => `<tr><td>${esc(t)}</td><td>${esc(r)}</td></tr>`).join("") + `</table></div>`;
+  h += `<h2 class="sec">Getting here</h2><div class="card"><ul class="clean">` +
+    TRAVEL.airports.map(a => `<li><b>${esc(a.code)}</b> · ${esc(a.name)}<div class="muted small">${esc(a.drive)} to Fredericksburg</div></li>`).join("") +
+    `</ul></div><div class="card"><h3>Good to know</h3><ul class="clean" style="margin-top:8px">` +
+    TRAVEL.tips.map(t => `<li class="small">${esc(t)}</li>`).join("") + `</ul></div>`;
+  $("#v-travel").innerHTML = h;
+}
+
+function details() {
+  let h = `<h2 class="sec">What to wear</h2><div class="dress">` + DRESS.map(d => `<div class="card">
+    <div class="tags" style="margin:0 0 6px"><span class="tag clay">${esc(d.code)}</span></div>
+    <h3>${esc(d.event)}</h3><p class="small muted" style="margin-top:4px">${esc(d.text)}</p>
+    <div class="swatches">${d.colors.map(c => `<i style="background:${c}"></i>`).join("")}</div></div>`).join("") + `</div>`;
+  h += `<h2 class="sec">Your checklist</h2><div class="card" id="chk"></div>`;
+  h += `<h2 class="sec">Questions</h2><div class="card">` + FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("") + `</div>`;
+  $("#v-details").innerHTML = h;
+  checklist();
+}
+
+function checklist() {
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem(WEDDING.storageKey) || "{}"); } catch (e) {}
+  $("#chk").innerHTML = CHECKLIST.map((t, i) => `<label class="check"><input type="checkbox" data-i="${i}"${saved[i] ? " checked" : ""}><span>${esc(t)}</span></label>`).join("") +
+    `<p class="small muted" style="margin-top:10px">Saved on this phone only.</p>`;
+  $("#chk").onchange = e => { const i = e.target.dataset.i; if (i == null) return; saved[i] = e.target.checked; try { localStorage.setItem(WEDDING.storageKey, JSON.stringify(saved)); } catch (x) {} };
+}
+
+function people() {
+  const C = ["#5f7161", "#b8704f", "#b89a5e", "#3f4f42", "#8a6f5c", "#7a8c74"];
+  let h = `<h2 class="sec">Questions this weekend?</h2>` + PEOPLE.contacts.map(c => `<div class="card contact">
+    <div class="who"><b>${esc(c.name)}</b><span>${esc(c.role)}</span></div>
+    <div class="icons"><a class="ic" href="sms:${c.phone}" aria-label="Text ${esc(c.name)}">${I.text}</a><a class="ic" href="tel:${c.phone}" aria-label="Call ${esc(c.name)}">${I.phone}</a></div></div>`).join("");
+  h += `<h2 class="sec">The wedding party</h2><div class="ppl">` + PEOPLE.party.map((p, i) => `<div class="person">
+    <div class="av" style="background:${C[i % C.length]}">${esc(p.name[0])}</div><b>${esc(p.name)}</b><span>${esc(p.role)}</span></div>`).join("") + `</div>`;
+  $("#v-people").innerHTML = h;
+}
+
+function explore() {
+  $("#v-explore").innerHTML = `<h2 class="sec">While you're in town</h2>` + EXPLORE.map(x => `<div class="card">
+    <h3 class="serif">${esc(x.name)}</h3><p class="small muted" style="margin-top:4px">${esc(x.text)}</p>
+    <div class="acts"><a class="btn" href="${maps(x.map || x.name + ", Fredericksburg, TX")}" target="_blank" rel="noopener">${I.map}Map</a></div></div>`).join("");
+}
+
+function nav() {
+  $("#nav").innerHTML = NAV.map(([id, l, svg], i) => `<button data-v="${id}"${i ? "" : ' class="on"'}>${svg}${l}</button>`).join("");
+  $("#nav").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    document.querySelectorAll(".bottomnav button").forEach(x => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + b.dataset.v));
+    window.scrollTo({ top: document.querySelector(".hero").offsetHeight - 10, behavior: "smooth" });
+  };
+}
+
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-day]");
+  if (c) { curDay = c.dataset.day; weekend(); return; }
+  const k = e.target.closest("[data-ics]");
+  if (k) { const [d, s] = k.dataset.ics.split("|"); const day = DAYS.find(x => x.id === d); ics(day, day.events.find(x => x.start === s)); }
+});
+
+hero(); weekend(); travel(); details(); people(); explore(); nav();
+setInterval(hero, 60000);
+</script>
+</body>
+</html>
