@@ -1,0 +1,18 @@
+# TeamTrvl
+
+> TeamTrvl builds private, phone-ready web apps for sports teams, business events and group trips. The client sends their schedule, hotel, venue and contact details; TeamTrvl builds one link (plus a QR code) that puts everything in one place. Nothing to download, no accounts. Based in the Dallas–Fort Worth area, Texas; serves groups across the US.
+
+## Services and prices (introductory)
+- [Sports teams](https://teamtrvl.com/sports/): Season Pass, $249 per team per season (up to 6 months). Tournament schedule, hotels, fields, game day and practice checklists, contacts by role.
+- [Business events](https://teamtrvl.com/events/): Event Pass, $499 per event. Conference or meeting agenda, speakers, sponsors, venue, hotel, attendee list. App stays up 90 days after the event.
+- [Travel](https://teamtrvl.com/trips/): Trip Pass, $249 per trip. Flights, hotels, tours, bookings and packing list for family, friends or school trips. App stays up 90 days after the trip.
+- All prices include unlimited users and updates, with no per-person fees. Apps can match the group's colors and logo. Most apps are ready within a few business days.
+
+## Privacy
+- No ads, no tracking cookies, no user accounts. Optional passcode protection. Youth team apps leave out player names and photos of children. Sports apps are taken down within 30 days after the season.
+- [Privacy policy](https://teamtrvl.com/privacy/)
+
+## About and contact
+- [About TeamTrvl](https://teamtrvl.com/about/): run by Tony Clark.
+- Email: tony@teamtrvl.com
+- [Contact form](https://teamtrvl.com/#contact)

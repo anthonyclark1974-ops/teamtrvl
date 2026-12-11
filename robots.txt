@@ -1,0 +1,20 @@
+# TeamTrvl — teamtrvl.com
+# Search engines and AI assistants are welcome to read the public pages.
+# Sample and client apps carry their own "noindex" tag, so they stay out of results.
+User-agent: *
+Allow: /
+
+# AI search and answer engines (explicitly allowed)
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://teamtrvl.com/sitemap.xml
