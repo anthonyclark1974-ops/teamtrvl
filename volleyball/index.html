@@ -147,10 +147,29 @@ table.std{margin-top:12px;font-size:15px}.std td,.std th{padding:8px 10px}.std .
 #scf .row{gap:8px;flex-wrap:wrap}
 .stop .rec{display:block;color:var(--coral);font-weight:600;font-size:13px}
 @media(max-width:640px){.pair{grid-template-columns:1fr 1fr}.pair .lbl{grid-column:1/-1}.mrow{grid-template-columns:minmax(0,1fr) auto}.mrow .mn{display:none}}
+.ttbar{background:#14213D;color:#fff;padding:8px max(5vw,16px)}
+.ttbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ttbar .home{display:flex;align-items:center;gap:10px;text-decoration:none;min-height:44px}
+.ttbar .home img{height:24px;width:auto;display:block}
+.ttbar .home span{font-size:13px;opacity:.75;white-space:nowrap}
+.ttbar .get{flex:none;text-decoration:none;background:#5BC0EB;color:#14213D;font:600 14px Inter,sans-serif;padding:10px 16px;border-radius:999px;min-height:44px;display:flex;align-items:center;white-space:nowrap}
+.ttbar .get:hover{background:#7fd0f0}.ttbar a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ttcta{background:#14213D;color:#fff;border-radius:18px;padding:clamp(22px,4vw,36px);display:grid;gap:14px}
+.ttcta h2{margin:0;font-size:clamp(28px,5vw,38px)}.ttcta p{margin:0;opacity:.85;max-width:60ch}
+.ttcta .btns{display:flex;flex-wrap:wrap;gap:10px}
+.ttcta a{text-decoration:none;font:600 15px Inter,sans-serif;padding:12px 20px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+.ttcta .p{background:#5BC0EB;color:#14213D}.ttcta .s{border:1px solid rgba(255,255,255,.4);color:#fff}
+.embedded .ttbar,.embedded .ttcta-band{display:none}
+@media(max-width:480px){.ttbar .home span{display:none}}
 </style>
+<script>try{if(window.self!==window.top)document.documentElement.classList.add("embedded")}catch(e){document.documentElement.classList.add("embedded")}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').querySelector('thead tr')?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<div class="ttbar"><div class="wrap">
+  <a class="home" href="https://teamtrvl.com/" aria-label="TeamTrvl home"><img src="../logo-white.svg" alt="TeamTrvl" width="101" height="24"><span>Sample app</span></a>
+  <a class="get" href="https://teamtrvl.com/?type=Sports%20team#contact">Get one for your team</a>
+</div></div>
 <div class="hero band"><div class="wrap">
   <div class="brand"><img class="logo" src="logo.svg" alt="Thunder Volleyball logo" width="96" height="96">
   <div><div class="kicker">Sample app · 2027 club season</div>
@@ -173,6 +192,11 @@ table.std{margin-top:12px;font-size:15px}.std td,.std th{padding:8px 10px}.std .
 </section>
 <div id="tripViews"></div>
 </main>
+<section class="band ttcta-band"><div class="wrap"><div class="ttcta">
+  <h2>Want an app like this for your team?</h2>
+  <p>TeamTrvl builds it for you. Send us your schedule, hotels and links, and we send back one private link for every family. No ads, no tracking, nothing to download. $249 for the season.</p>
+  <div class="btns"><a class="p" href="https://teamtrvl.com/?type=Sports%20team#contact">Tell us about your team</a><a class="s" href="https://teamtrvl.com/sports/">See how it works</a><a class="s" href="https://teamtrvl.com/">Visit teamtrvl.com</a></div>
+</div></div></section>
 
 <footer class="band" style="padding-top:0"><div class="wrap"><b>This is a sample app built by TeamTrvl.</b> Thunder 18 Navy and the other team names are made up. The tournaments, venues and hotel blocks are real 2027 listings shown as an example. Want one for your team? Visit <a href="https://teamtrvl.com">teamtrvl.com</a>.<br><br>Dates, venues and links come from the tournament and USA Volleyball websites as of Nov 24, 2026. Check them again when schedules are posted. Hotel details are the team blocks. Flights you enter are saved on your phone only. Nobody else sees them. Scores entered on the shared team link are seen by everyone on the team.</div></footer>
 <div class="sheet" id="install" hidden role="dialog" aria-modal="true" aria-labelledby="inst-h">
