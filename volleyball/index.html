@@ -161,6 +161,19 @@ table.std{margin-top:12px;font-size:15px}.std td,.std th{padding:8px 10px}.std .
 .ttcta .p{background:#5BC0EB;color:#14213D}.ttcta .s{border:1px solid rgba(255,255,255,.4);color:#fff}
 .embedded .ttbar,.embedded .ttcta-band{display:none}
 @media(max-width:480px){.ttbar .home span{display:none}}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;gap:6px;background:var(--card);border-top:1px solid var(--line);padding:6px max(5vw,16px) calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+.bnav a{flex:1;max-width:260px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;text-decoration:none;color:var(--mute);font:600 13px Inter,sans-serif;border-radius:12px}
+.bnav a svg{width:24px;height:24px}
+.bnav a[aria-current=page]{color:var(--court);background:var(--bg)}
+:root[data-theme=dark] .bnav a[aria-current=page]{color:var(--teal)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bnav a[aria-current=page]{color:var(--teal)}}
+.bnav a:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+body.sec .tabs,body.sec footer{display:none}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+.rk{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:4px 0 2px}.rk .big{font-size:clamp(64px,14vw,88px);color:var(--teal)}.rk span{color:var(--mute);font-weight:600}
+.rkt{width:100%;border-collapse:collapse}.rkt td,.rkt th{border-bottom:1px solid var(--line);text-align:left}.rkt th{color:var(--mute);font-size:13px;font-weight:600}
+.idx{list-style:none;margin:8px 0 0;padding:0}.idx li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.idx li b{white-space:nowrap}.idx li.nx{color:var(--teal);font-weight:600}.idx li.past{color:var(--mute)}
 </style>
 <script>try{if(window.self!==window.top)document.documentElement.classList.add("embedded")}catch(e){document.documentElement.classList.add("embedded")}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').querySelector('thead tr')?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -191,7 +204,15 @@ table.std{margin-top:12px;font-size:15px}.std td,.std th{padding:8px 10px}.std .
   </div>
 </section>
 <div id="tripViews"></div>
+<section class="view band" id="v-rank" hidden><div class="wrap">
+  <h2>Rankings</h2>
+  <div class="grid" id="rankBox"></div>
+</div></section>
 </main>
+<nav class="bnav" aria-label="App sections">
+ <a href="#overview" id="bn-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/></svg>Tourneys</a>
+ <a href="#rankings" id="bn-r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V13h4v7M10 20V8h4v12M16 20V4h4v16M3 20h18"/></svg>Rankings</a>
+</nav>
 <section class="band ttcta-band"><div class="wrap"><div class="ttcta">
   <h2>Want an app like this for your team?</h2>
   <p>TeamTrvl builds it for you. Send us your schedule, hotels and links, and we send back one private link for every family. No ads, no tracking, nothing to download. $249 for the season.</p>
@@ -431,12 +452,32 @@ renderAll();
     if(!snap.metadata.fromCache){got|=1<<i;if(got===1&&status!=="error"){status="live";clearTimeout(timer)}}renderAll()},
     ()=>{status="error";clearTimeout(timer);renderAll()})})})();
 
+const RANK={"team":"Thunder 18 Navy","rows":[["Sample Club 18 Black","99.500"],["Sample Club 18 Red","98.738"],["Sample Club 18 Gold","98.578"],["Sample Club 18 White","98.419"],["Sample Club 18 Royal","98.350"],["Sample Club 18 Green","98.082"],["Sample Club 18 Silver","97.744"],["Sample Club 18 Orange","97.129"],["Thunder 18 Navy","96.984"],["Sample Club 18 Blue","96.956"],["Sample Club 18 Purple","96.309"],["Sample Club 18 Teal","96.074"]],"total":88,"dates":[["2026-11-22","Pre-season"],["2027-01-15","Friday after 1st NTR bid"],["2027-01-22","Jan 22 update"],["2027-02-05","Friday after 2nd bid"],["2027-03-20","Friday after 4th bid"],["2027-03-26","Friday after 3rd bid"],["2027-04-14","10 days before NT non-bid"],["2027-05-07","After Bid Championship (final index)"]],"url":"https://ntr.vstarvolleyball.com/Internet/Rankings/view_rankings.php?age=18&date=2026-12-01","lead":"This is sample data showing how the Rankings tab works. A real team app shows that team's spot in its region's seeding index, with a button to the live page."};
+/* rankings */
+(()=>{const R=RANK,box=document.getElementById("rankBox");if(!box)return;
+ const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+ const ix=R.rows.findIndex(r=>r[0]===R.team),me=R.rows[ix];
+ const today=new Date().toISOString().slice(0,10),nx=R.dates.find(d=>d[0]>today);
+ const fd=d=>new Date(d+"T12:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+ const cur=[...R.dates].reverse().find(d=>d[0]<=today)||R.dates[0];
+ box.innerHTML=`<div class="card wide"><h3>${e(R.team)}</h3>
+  ${me?`<div class="rk"><b class="big">#${ix+1}</b><span>of ${R.total} teams · ${e(me[1])} pts</span></div>`:`<p>Not in the index yet.</p>`}
+  <p style="margin:0">${e(R.lead)}</p>
+  <div class="btns"><a class="btn pri" href="${e(R.url)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>Open live rankings</a></div>
+  <p class="fine">Shown here: the ${e(cur[1].toLowerCase())} index posted ${fd(cur[0])}.${nx?` Next update: ${fd(nx[0])}.`:""} The live page always has the latest.</p></div>
+ <div class="card wide"><h3>Top ${R.rows.length}</h3><table class="std rkt"><thead><tr><th>#</th><th>Team</th><th class="r">Points</th></tr></thead><tbody>
+  ${R.rows.map((r,i)=>`<tr class="${r[0]===R.team?"ours":""}"><td>${i+1}</td><td>${e(r[0])}</td><td class="r">${e(r[1])}</td></tr>`).join("")}</tbody></table></div>
+ <div class="card wide"><h3>Index update dates</h3><ul class="idx">
+  ${R.dates.map(d=>`<li class="${d[0]===nx?.[0]?"nx":d[0]<=today?"past":""}"><span>${e(d[1])}</span><b>${fd(d[0])}</b></li>`).join("")}</ul></div>`})();
+
 /* routing */
 const ids=tabs.map(t=>t.id);
-const show=()=>{const h=location.hash.slice(1);const id=ids.includes(h)?h:"overview";
+const show=()=>{const h=location.hash.slice(1);const sec=h==="rankings"?h:"";const lv=!!sec;const id=lv?"":ids.includes(h)?h:"overview";
+ document.body.classList.toggle("sec",lv);$("#v-rank").hidden=!lv;
+ [["bn-t",!lv],["bn-r",lv]].forEach(([b,on])=>{const e=document.getElementById(b);if(on)e.setAttribute("aria-current","page");else e.removeAttribute("aria-current")});
  ids.forEach(i=>{const v=document.getElementById("v-"+i),a=document.getElementById("tab-"+i);v.hidden=i!==id;a.setAttribute("aria-selected",i===id)});
- const a=document.getElementById("tab-"+id);try{a.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}
- if(h&&ids.includes(h))window.scrollTo(0,0)};
+ if(!lv){const a=document.getElementById("tab-"+id);try{a.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}}
+ if(lv||h&&ids.includes(h))window.scrollTo(0,0)};
 window.addEventListener("hashchange",show);show();
 
 /* packing */
